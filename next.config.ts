@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async rewrites() {
+    return [{ source: "/api/proyectos.json", destination: "/api/proyectos" }];
+  },
   turbopack: {
     rules: {
       "*.css": {

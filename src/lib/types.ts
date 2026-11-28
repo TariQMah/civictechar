@@ -1,0 +1,98 @@
+export type Tipo =
+  | "Vecinos"
+  | "Emprendimiento"
+  | "ONG"
+  | "Universidad"
+  | "Ciencia ciudadana"
+  | "Gobierno"
+  | "Espacio político";
+
+export type Estado = "Activo" | "Prototipo" | "Pausado" | "Archivado" | "Sin revisar";
+
+export type Project = {
+  id: string;
+  slug: string;
+  name: string;
+  province_id: string | null;
+  place: string | null;
+  is_national: boolean;
+  tipo: Tipo | null;
+  tema: string | null;
+  description: string | null;
+  url: string | null;
+  maker: string | null;
+  logo_url: string | null;
+  status: Estado;
+  reviewed_on: string | null;
+  repo_url: string | null;
+  open_data: boolean;
+  help_wanted: string[];
+  featured_month: string | null;
+  likes: number;
+};
+
+export type Problem = {
+  id: string;
+  title: string;
+  description: string;
+  province_id: string;
+  province_name: string;
+  city: string | null;
+  tema: string | null;
+  votes: number;
+  takers: number;
+  published_at: string | null;
+};
+
+export type Province = { id: string; name: string };
+export type Portal = { province_id: string; name: string; url: string | null };
+
+export const TIPOS: Record<Tipo, { ink: string; tint: string; dot: string }> = {
+  Vecinos: { ink: "#9a3412", tint: "#ffedd5", dot: "#ea580c" },
+  Emprendimiento: { ink: "#075985", tint: "#e0f2fe", dot: "#0284c7" },
+  ONG: { ink: "#6d28d9", tint: "#ede9fe", dot: "#7c3aed" },
+  Universidad: { ink: "#0f766e", tint: "#ccfbf1", dot: "#0d9488" },
+  "Ciencia ciudadana": { ink: "#166534", tint: "#dcfce7", dot: "#16a34a" },
+  Gobierno: { ink: "#334155", tint: "#e2e8f0", dot: "#64748b" },
+  "Espacio político": { ink: "#9d174d", tint: "#fce7f3", dot: "#db2777" },
+};
+
+export const ESTADOS: Record<Estado, string> = {
+  Activo: "#16a34a",
+  Prototipo: "#2563eb",
+  Pausado: "#d97706",
+  Archivado: "#9ca3af",
+  "Sin revisar": "#d1d5db",
+};
+
+export const HELP_OPTIONS = ["Programación", "Diseño", "Datos", "Difusión", "Testeo", "Financiamiento"] as const;
+
+export const TEMAS = [
+  "Reclamos", "Calles", "Inundaciones", "Ambiente", "Transporte", "Seguridad", "Patrimonio", "Historia",
+  "Salud", "Educación", "Participación", "Transparencia", "Datos abiertos", "Otro",
+];
+
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** '2026-11-01' → 'nov 2026' */
+export function shortMonth(iso: string) {
+  const [y, m] = iso.split("-");
+  return `${MESES[Number(m) - 1]} ${y}`;
+}
+
+/** '2026-11-01' → 'noviembre 2026' */
+export function longMonth(iso: string) {
+  const [y, m] = iso.split("-");
+  return `${MESES_LARGOS[Number(m) - 1]} ${y}`;
+}
+
+export function plural(n: number, one: string, many: string) {
+  return n === 1 ? `1 ${one}` : `${n} ${many}`;
+}
+
+export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function normalize(t: string | null | undefined) {
+  return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
