@@ -14,12 +14,12 @@ const API_SAMPLE = `GET ${SITE}/api/proyectos
 
 [
   {
-    "nombre": "Hay Bache",
+    "nombre": "Cota Cero",
     "provincia": "Santa Fe",
     "quien": "Vecinos",
-    "tema": "Calles",
+    "tema": "Inundaciones",
     "estado": "Activo",
-    "url": "https://haybache.vercel.app"
+    "url": "https://cotacerosf.com"
   },
   …
 ]`;

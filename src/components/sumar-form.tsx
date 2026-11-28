@@ -116,11 +116,11 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2">
               <label className="label">
                 Nombre
-                <input value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={50} placeholder="Hay Bache" className="field" />
+                <input value={f.name} onChange={(e) => set("name", e.target.value)} maxLength={50} placeholder="Cota Cero" className="field" />
               </label>
               <label className="label">
                 Link
-                <input value={f.url} onChange={(e) => set("url", e.target.value)} inputMode="url" placeholder="haybache.vercel.app" className="field" />
+                <input value={f.url} onChange={(e) => set("url", e.target.value)} inputMode="url" placeholder="cotacerosf.com" className="field" />
               </label>
             </div>
             <label className="label">
