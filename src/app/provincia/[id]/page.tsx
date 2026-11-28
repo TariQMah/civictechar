@@ -23,7 +23,11 @@ export async function generateMetadata({ params }: PageProps<"/provincia/[id]">)
     n > 0
       ? `${n} ${n === 1 ? "proyecto" : "proyectos"} de tecnología cívica en ${prov.name}: mapas, alertas y herramientas hechas por vecinos, organizaciones y gobiernos.`
       : `Todavía no hay proyectos de tecnología cívica de ${prov.name} en el mapa. Sumá el primero.`;
-  return pageMeta({ title, description, path: `/provincia/${id}`, ownImage: true });
+  return {
+    ...pageMeta({ title, description, path: `/provincia/${id}`, ownImage: true }),
+    // Sin proyectos la página es casi vacía: no se indexa hasta que se publique el primero (sale sola del noindex).
+    ...(n === 0 && { robots: { index: false, follow: true } }),
+  };
 }
 
 export default async function Page({ params }: PageProps<"/provincia/[id]">) {

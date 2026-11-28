@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getProjects, getProvinces } from "@/lib/data";
+import { getProjects } from "@/lib/data";
+import { clip, loadProject, placeOf, whereOf } from "@/lib/project";
 import { JsonLd, SITE, pageMeta } from "@/lib/seo";
-import { ESTADOS, type Project, TIPOS, shortMonth } from "@/lib/types";
+import { ESTADOS, TIPOS, shortMonth } from "@/lib/types";
 
 // Se espera `params` fuera de <Suspense> a propósito: así un slug que no existe devuelve un 404 de verdad (y no un
 // 200 con el contenido de "no encontrado"), y los proyectos aprobados después se generan completos en la primera
@@ -17,32 +18,9 @@ export async function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
 }
 
-async function load(slug: string) {
-  const [projects, provinces] = await Promise.all([getProjects(), getProvinces()]);
-  const p = projects.find((x) => x.slug === slug);
-  if (!p) return null;
-  const prov = p.province_id ? provinces.find((x) => x.id === p.province_id) : undefined;
-  return { p, prov, projects };
-}
-
-/**
- * El lugar del proyecto cuando suma algo a la provincia. Los nacionales traen "Alcance nacional", que no es un lugar,
- * y en CABA el lugar "CABA" repite la provincia.
- */
-const placeOf = (p: Project) => (p.is_national || (p.province_id === "caba" && p.place === "CABA") ? null : p.place);
-
-/** "Rosario, Santa Fe", "Santa Fe" o "la Argentina". */
-const whereOf = (p: Project, provName?: string) => {
-  const place = placeOf(p);
-  if (p.is_national && !provName) return "la Argentina";
-  return place && provName && place !== provName ? `${place}, ${provName}` : (place ?? provName ?? "la Argentina");
-};
-
-const clip = (t: string, n = 160) => (t.length <= n ? t : `${t.slice(0, n - 1).replace(/\s+\S*$/, "")}…`);
-
 export async function generateMetadata({ params }: PageProps<"/proyecto/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const data = await load(slug);
+  const data = await loadProject(slug);
   if (!data) return {};
   const { p, prov } = data;
   const where = p.is_national && !prov ? "la Argentina" : (placeOf(p) ?? prov?.name ?? "la Argentina");
@@ -50,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/proyecto/[slug]">
     ? clip(p.description)
     : `${p.name}: proyecto de tecnología cívica de ${whereOf(p, prov?.name)}.`;
   return {
-    ...pageMeta({ title: `${p.name}, tecnología cívica en ${where}`, description, path: `/proyecto/${p.slug}` }),
+    ...pageMeta({ title: `${p.name}, tecnología cívica en ${where}`, description, path: `/proyecto/${p.slug}`, ownImage: true }),
     // Sin descripción la ficha es solo un nombre: no vale la pena que se indexe hasta que alguien la complete.
     ...(!p.description && { robots: { index: false, follow: true } }),
   };
@@ -58,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/proyecto/[slug]">
 
 export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
   const { slug } = await params;
-  const data = await load(slug);
+  const data = await loadProject(slug);
   if (!data) notFound();
   const { p, prov, projects } = data;
   const t = p.tipo ? TIPOS[p.tipo] : { ink: "#374151", tint: "#f3f4f6", dot: "#9ca3af" };

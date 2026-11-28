@@ -11,7 +11,11 @@ export const metadata: Metadata = pageMeta({
   path: "/legales",
 });
 
-// TODO antes de publicar: completar los datos marcados en amarillo y hacerlo revisar por un abogado.
+// TODO antes de publicar: completar nombre y domicilio (marcados en amarillo) y hacerlo revisar por un abogado.
+
+/** La cookie de sesión de GA4 se llama _ga_ seguido del ID de la propiedad sin el "G-". */
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+const GA_COOKIE = GA_ID ? `_ga_${GA_ID.replace(/^G-/, "")}` : "_ga_*";
 export default function Page() {
   return (
     <div className="min-h-screen bg-white text-ink">
@@ -61,8 +65,8 @@ export default function Page() {
 <h3>Con quién los compartimos</h3>
 <p>Solo con los servicios que necesitamos para que el sitio funcione:</p>
 <ul>
-<li>Alojamiento del sitio y la base de datos: <span className="lg-ph">Proveedor de hosting</span>.</li>
-<li>Envío del newsletter: <span className="lg-ph">Proveedor de email</span>.</li>
+<li>Alojamiento del sitio: Vercel Inc. Base de datos: Neon Inc. Los dos guardan los datos en servidores de Estados Unidos.</li>
+<li>Envío de mails (avisos, acceso al panel y newsletter): Brevo (Sendinblue SAS, Francia).</li>
 <li>Analítica: Google Analytics (Google LLC), solo si la aceptás.</li>
 <li>Protección contra spam en los formularios: Cloudflare Turnstile.</li>
 </ul>
@@ -97,7 +101,7 @@ El titular de los datos personales tiene la facultad de ejercer el derecho de ac
 <tr><td><code>ct_consent</code></td><td>Recuerda qué elegiste en el aviso de cookies.</td><td>Necesaria</td><td>6 meses</td></tr>
 <tr><td><code>ct_votos</code></td><td>Recuerda tus votos y “Me sirvió” para que no se cuenten dos veces.</td><td>Necesaria</td><td>Hasta que borres los datos del navegador</td></tr>
 <tr><td><code>_ga</code></td><td>Google Analytics: distingue visitantes de forma anónima.</td><td>Analítica</td><td>2 años</td></tr>
-<tr><td><code>_ga_<span className="lg-ph">ID</span></code></td><td>Google Analytics: mantiene la sesión de la visita.</td><td>Analítica</td><td>2 años</td></tr>
+<tr><td><code>{GA_COOKIE}</code></td><td>Google Analytics: mantiene la sesión de la visita.</td><td>Analítica</td><td>2 años</td></tr>
 </tbody>
 </table>
 </div>
@@ -127,7 +131,7 @@ El titular de los datos personales tiene la facultad de ejercer el derecho de ac
 
 <h3>Contenido de otros</h3>
 <p>Cada proyecto, logo y marca es de sus autores. Parte de la información viene del Civic Tech Field Guide, que se publica bajo licencia CC BY-NC-SA y mantiene esa licencia. Los límites provinciales son de Natural Earth, de dominio público.</p>
-<p>Los datos propios del directorio se publican bajo <span className="lg-ph">Licencia de los datos</span>.</p>
+<p>Los datos propios del directorio se publican bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">Creative Commons Atribución-NoComercial-CompartirIgual 4.0 (CC BY-NC-SA 4.0)</a>.</p>
 
 <h3>Sin garantías</h3>
 <p>Hacemos lo posible para que la información esté bien, pero puede haber datos viejos o errores. Por eso cada proyecto muestra su estado y si lo revisamos. Los links llevan a sitios de terceros que no controlamos. En la medida en que la ley lo permita, no respondemos por daños que surjan de usar la información del directorio.</p>

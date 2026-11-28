@@ -9,7 +9,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/problemas`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE}/sumar`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE}/legales`, changeFrequency: "yearly", priority: 0.2 },
-    ...provinces.map((p) => ({ url: `${SITE}/provincia/${p.id}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    // Solo las provincias con proyectos: las vacías llevan noindex (ver provincia/[id]/page.tsx).
+    ...provinces
+      .filter((p) => projects.some((x) => x.province_id === p.id))
+      .map((p) => ({ url: `${SITE}/provincia/${p.id}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     // Solo las fichas con descripción: las demás llevan noindex (ver proyecto/[slug]/page.tsx).
     ...projects
       .filter((p) => p.description)

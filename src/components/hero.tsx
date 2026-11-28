@@ -44,12 +44,13 @@ export function HeroNational({ total, provsWith, national }: { total: number; pr
   return (
     <section id="top" className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-24">
       <p className="mb-7 text-[15px] font-medium text-muted">El mapa de la tecnología cívica argentina</p>
-      <h1 className={h1}>
-        Lo que la gente
-        <br />
-        construye para
-        <br />
-        <span className="sr-only">tu ciudad</span>
+      <h1 className={h1} aria-label="Lo que la gente construye para tu ciudad">
+        <span aria-hidden="true">
+          Lo que la gente
+          <br />
+          construye para
+          <br />
+        </span>
         <span aria-hidden="true" className="hero-roll text-accent">
           <span>
             {CITIES.map((c, i) => (

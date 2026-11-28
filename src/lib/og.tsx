@@ -9,6 +9,8 @@ const ACCENT = "#1d4ed8";
 /**
  * Imagen para compartir (1200×630): texto a la izquierda y el mapa a la derecha.
  * Sin `highlight`, el mapa se pinta por cantidad de proyectos, como en la home.
+ * `highlight: "all"` pinta todo el país (proyectos de alcance nacional).
+ * `kicker` es una línea chica arriba del título (por ejemplo, tipo y lugar de un proyecto).
  * Usa la tipografía por defecto de next/og: las fuentes del sitio son woff2 y ImageResponse no las lee.
  */
 export function ogImage({
@@ -16,13 +18,18 @@ export function ogImage({
   subtitle,
   counts,
   highlight,
+  kicker,
 }: {
   title: string;
   subtitle: string;
   counts: Record<string, number>;
   highlight?: string;
+  kicker?: string;
 }) {
-  const fill = (id: string) => (highlight ? (id === highlight ? ACCENT : "#e4e7ec") : RAMP(counts[id] || 0));
+  const fill = (id: string) =>
+    highlight === "all" ? "#7ea2f5" : highlight ? (id === highlight ? ACCENT : "#e4e7ec") : RAMP(counts[id] || 0);
+  // Los nombres largos pasan a dos líneas más chicas en vez de tres que empujan el subtítulo afuera.
+  const titleSize = title.length > 40 ? 56 : title.length > 24 ? 64 : 76;
   const shapes = PROVINCE_SHAPES.filter((p) => p.id !== "caba");
   return new ImageResponse(
     (
@@ -39,7 +46,13 @@ export function ogImage({
             ar
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
-            <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1, letterSpacing: "-0.04em", maxWidth: 760 }}>{title}</div>
+            {kicker && (
+              <div style={{ display: "flex", alignItems: "center", fontSize: 26, color: "#4b5563", marginBottom: 22 }}>
+                <div style={{ width: 12, height: 12, borderRadius: 12, background: ACCENT, marginRight: 14 }} />
+                {kicker}
+              </div>
+            )}
+            <div style={{ fontSize: titleSize, fontWeight: 700, lineHeight: 1.02, letterSpacing: "-0.04em", maxWidth: 700 }}>{title}</div>
             <div style={{ fontSize: 30, lineHeight: 1.4, color: "#4b5563", marginTop: 28, maxWidth: 720 }}>{subtitle}</div>
           </div>
         </div>
@@ -48,7 +61,8 @@ export function ogImage({
             {shapes.map((p) => (
               <path key={p.id} d={p.d} fill={fill(p.id)} stroke="#ffffff" strokeWidth={1.4} strokeLinejoin="round" />
             ))}
-            <circle cx={330} cy={334} r={8} fill={fill("caba")} stroke="#ffffff" strokeWidth={2} />
+            {/* CABA es un punto: cuando es la resaltada lo agrandamos para que se vea. */}
+            <circle cx={330} cy={334} r={highlight === "caba" ? 18 : 8} fill={fill("caba")} stroke="#ffffff" strokeWidth={highlight === "caba" ? 4 : 2} />
           </svg>
         </div>
       </div>

@@ -44,8 +44,6 @@ export function SiteFooter() {
         <div className="flex flex-[0_1_200px] flex-col gap-3 text-[15px]">
           <span className="text-[13px] font-semibold text-muted">Contacto</span>
           <a href="mailto:hola@civictech.ar" className="no-underline">hola@civictech.ar</a>
-          <a href="https://www.instagram.com" className="no-underline">Instagram</a>
-          <a href="https://github.com" className="no-underline">GitHub</a>
         </div>
         <div className="flex flex-[0_1_240px] flex-col gap-3 text-[15px]">
           <span className="text-[13px] font-semibold text-muted">Fuentes</span>
