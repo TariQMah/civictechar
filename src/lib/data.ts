@@ -25,6 +25,22 @@ const plain = <T,>(rows: readonly T[]): T[] => rows.map((r) => ({ ...r }));
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "es");
 
+/**
+ * Primer día del mes actual en Argentina ("2026-11-01"), para elegir el Proyecto del mes.
+ * Se cachea una hora: el cambio de mes llega a la home a más tardar una hora después de la medianoche.
+ */
+export async function getCurrentMonth(): Promise<string> {
+  "use cache";
+  cacheLife("hours");
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${part("year")}-${part("month")}-01`;
+}
+
 export async function getProvinces(): Promise<Province[]> {
   "use cache";
   cacheLife("days");

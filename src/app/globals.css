@@ -208,3 +208,68 @@ textarea.field {
 }
 
 }
+
+/* Hero: la ciudad que va rotando */
+.hero-roll {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1;
+}
+
+.hero-roll > span {
+  display: flex;
+  flex-direction: column;
+  animation: hero-roll 18s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+.hero-roll b {
+  display: block;
+  height: 1em;
+  font-weight: 700;
+}
+
+@keyframes hero-roll {
+  0.00%,
+  10.25% {
+    transform: translateY(-0em);
+  }
+  12.50%,
+  22.75% {
+    transform: translateY(-1em);
+  }
+  25.00%,
+  35.25% {
+    transform: translateY(-2em);
+  }
+  37.50%,
+  47.75% {
+    transform: translateY(-3em);
+  }
+  50.00%,
+  60.25% {
+    transform: translateY(-4em);
+  }
+  62.50%,
+  72.75% {
+    transform: translateY(-5em);
+  }
+  75.00%,
+  85.25% {
+    transform: translateY(-6em);
+  }
+  87.50%,
+  97.75% {
+    transform: translateY(-7em);
+  }
+  100% {
+    transform: translateY(-8em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-roll > span {
+    animation: none;
+  }
+}
