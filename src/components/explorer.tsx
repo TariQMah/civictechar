@@ -69,6 +69,14 @@ export function Explorer({
     window.history.replaceState(null, "", id === ALL ? "/#mapa" : `/provincia/${id}`);
   };
 
+  // Las provincias del mapa son links reales (los buscadores los siguen), pero el clic común filtra sin recargar.
+  // Con Ctrl/Cmd/Shift o botón del medio se deja que el navegador abra el link.
+  const onMapClick = (e: React.MouseEvent, id: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    pickProvince(sel === id ? ALL : id);
+  };
+
   const qn = normalize(q.trim());
   const inSel = located.filter(
     (p) =>
@@ -251,7 +259,7 @@ export function Explorer({
           <svg
             className="map-3d block h-auto max-h-[820px] w-full overflow-visible"
             viewBox="0 -10 440 1010"
-            role="img"
+            role="group"
             aria-label="Mapa de Argentina por provincia. Usá también el selector de provincia."
             onMouseLeave={() => setHover(null)}
           >
@@ -266,17 +274,17 @@ export function Explorer({
               ))}
             </g>
             {shapes.map((p) => (
-              <path
-                key={p.id}
-                className="map-prov"
-                d={p.d}
-                fill={fillFor(p.id)}
-                stroke="#ffffff"
-                strokeWidth={1.1}
-                strokeLinejoin="round"
-                onClick={() => pickProvince(sel === p.id ? ALL : p.id)}
-                onMouseEnter={() => setHover(p.id)}
-              />
+              <a key={p.id} href={`/provincia/${p.id}`} aria-label={p.name} tabIndex={-1} onClick={(e) => onMapClick(e, p.id)}>
+                <path
+                  className="map-prov"
+                  d={p.d}
+                  fill={fillFor(p.id)}
+                  stroke="#ffffff"
+                  strokeWidth={1.1}
+                  strokeLinejoin="round"
+                  onMouseEnter={() => setHover(p.id)}
+                />
+              </a>
             ))}
             {lifted.map((l) => (
               <g key={l.id}>
@@ -284,17 +292,20 @@ export function Explorer({
                 <path className="map-lift" d={l.d} fill={l.fill} stroke="#ffffff" strokeWidth={1.4} strokeLinejoin="round" />
               </g>
             ))}
-            <circle
-              className="map-prov"
-              cx={330}
-              cy={334}
-              r={7}
-              fill={fillFor("caba")}
-              stroke="#ffffff"
-              strokeWidth={2}
-              onClick={() => pickProvince(sel === "caba" ? ALL : "caba")}
-              onMouseEnter={() => setHover("caba")}
-            />
+            {/* <a> común y no <Link>: está dentro del SVG y el clic no navega, solo filtra (ver onMapClick). */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/provincia/caba" aria-label="Ciudad de Buenos Aires" tabIndex={-1} onClick={(e) => onMapClick(e, "caba")}>
+              <circle
+                className="map-prov"
+                cx={330}
+                cy={334}
+                r={7}
+                fill={fillFor("caba")}
+                stroke="#ffffff"
+                strokeWidth={2}
+                onMouseEnter={() => setHover("caba")}
+              />
+            </a>
             <text x={342} y={322} fontFamily="Inter, sans-serif" fontSize={12} fontWeight={600} fill="#111827">
               CABA
             </text>
@@ -394,15 +405,14 @@ export function Explorer({
                     {p.tema && <span className="font-normal text-muted">· {p.tema}</span>}
                   </>
                 );
-                const cls = "inline-flex items-center gap-2 rounded-full border border-line bg-soft px-3.5 py-2 text-sm font-medium no-underline";
-                return p.url ? (
-                  <a key={p.id} href={p.url} className={cls}>
+                return (
+                  <Link
+                    key={p.id}
+                    href={`/proyecto/${p.slug}`}
+                    className="inline-flex items-center gap-2 rounded-full border border-line bg-soft px-3.5 py-2 text-sm font-medium no-underline"
+                  >
                     {inner}
-                  </a>
-                ) : (
-                  <span key={p.id} className={cls}>
-                    {inner}
-                  </span>
+                  </Link>
                 );
               })}
             </div>

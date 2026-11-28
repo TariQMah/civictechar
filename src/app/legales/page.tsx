@@ -3,11 +3,13 @@ import { Kicker } from "@/components/brand";
 import { CookiePrefs } from "@/components/cookie-prefs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Términos, privacidad y cookies",
   description: "Cómo funciona civictech.ar, qué datos juntamos y qué cookies usamos.",
-};
+  path: "/legales",
+});
 
 // TODO antes de publicar: completar los datos marcados en amarillo y hacerlo revisar por un abogado.
 export default function Page() {

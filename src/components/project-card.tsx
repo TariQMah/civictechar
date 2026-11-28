@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ESTADOS, type Project, TIPOS, shortMonth } from "@/lib/types";
 
 const DB_ICON = (
@@ -32,7 +33,11 @@ export function ProjectCard({
         </span>
         <span className="truncate text-xs text-muted">{p.place}</span>
       </div>
-      <h3 className="mt-1 font-display text-[21px] leading-[1.15] font-bold tracking-[-0.02em]">{p.name}</h3>
+      <h3 className="mt-1 font-display text-[21px] leading-[1.15] font-bold tracking-[-0.02em]">
+        <Link href={`/proyecto/${p.slug}`} className="text-ink no-underline hover:underline">
+          {p.name}
+        </Link>
+      </h3>
       <p className="m-0 flex-1 text-[15px] leading-[1.65] text-muted">{p.description}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-[9px] py-1 text-xs font-semibold text-body">

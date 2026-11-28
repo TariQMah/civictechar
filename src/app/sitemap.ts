@@ -1,15 +1,23 @@
 import type { MetadataRoute } from "next";
-import { getProvinces } from "@/lib/data";
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://civictech.ar";
+import { getProjects, getProvinces } from "@/lib/data";
+import { SITE } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const provinces = await getProvinces();
+  const [provinces, projects] = await Promise.all([getProvinces(), getProjects()]);
   return [
     { url: SITE, changeFrequency: "daily", priority: 1 },
     { url: `${SITE}/problemas`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE}/sumar`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE}/legales`, changeFrequency: "yearly", priority: 0.2 },
     ...provinces.map((p) => ({ url: `${SITE}/provincia/${p.id}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    // Solo las fichas con descripción: las demás llevan noindex (ver proyecto/[slug]/page.tsx).
+    ...projects
+      .filter((p) => p.description)
+      .map((p) => ({
+        url: `${SITE}/proyecto/${p.slug}`,
+        ...(p.reviewed_on && { lastModified: p.reviewed_on }),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      })),
   ];
 }

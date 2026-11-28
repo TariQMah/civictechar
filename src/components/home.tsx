@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { getPortals, getProjects } from "@/lib/data";
-import { longMonth } from "@/lib/types";
+import { PROVINCE_SHAPES } from "@/lib/geo";
+import { SITE } from "@/lib/seo";
+import { longMonth, plural } from "@/lib/types";
 import { Kicker } from "./brand";
 import { CopyButton } from "./copy-button";
 import { Explorer } from "./explorer";
 import { NewsletterForm } from "./newsletter-form";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://civictech.ar";
 
 const API_SAMPLE = `GET ${SITE}/api/proyectos
 
@@ -33,6 +33,8 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
   const featured = projects
     .filter((p) => p.featured_month)
     .sort((a, b) => b.featured_month!.localeCompare(a.featured_month!))[0];
+  const prov = initialProvince ? PROVINCE_SHAPES.find((p) => p.id === initialProvince) : undefined;
+  const inProv = prov ? located.filter((p) => p.province_id === prov.id).length : 0;
 
   return (
     <div className="min-h-screen bg-white text-ink">
@@ -40,16 +42,34 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
 
       <section id="top" className="mx-auto max-w-[1240px] px-8 pt-28 pb-[72px]">
         <Kicker>Tecnología cívica, provincia por provincia</Kicker>
-        <h1 className="max-w-[15ch] font-display text-[clamp(44px,7vw,64px)] leading-[0.98] font-bold tracking-[-0.04em]">
-          Lo que la gente construye para su ciudad
-        </h1>
-        <p className="mt-7 max-w-[56ch] text-[19px] leading-[1.65] text-muted">
-          Mapas, alertas, archivos y herramientas hechas por vecinos, organizaciones, universidades y gobiernos de toda
-          la Argentina. Tocá una provincia para ver qué hay.
-        </p>
-        <p className="mt-10 font-display text-[22px] font-medium text-ink">
-          {projects.length} proyectos · {provsWith} provincias con proyectos · {nationalCount} en todo el país
-        </p>
+        {prov ? (
+          <>
+            <h1 className="max-w-[15ch] font-display text-[clamp(44px,7vw,64px)] leading-[0.98] font-bold tracking-[-0.04em]">
+              Tecnología cívica en {prov.name}
+            </h1>
+            <p className="mt-7 max-w-[56ch] text-[19px] leading-[1.65] text-muted">
+              {inProv > 0
+                ? `Mapas, alertas, archivos y herramientas hechas por vecinos, organizaciones, universidades y gobiernos de ${prov.name}. Filtralos por tema o por quién los hace.`
+                : `Todavía no tenemos proyectos de ${prov.name} en el mapa. Si conocés un mapa, una alerta o una herramienta hecha para la provincia, sumala.`}
+            </p>
+            <p className="mt-10 font-display text-[22px] font-medium text-ink">
+              {plural(inProv, "proyecto", "proyectos")} en {prov.name} · {nationalCount} en todo el país
+            </p>
+          </>
+        ) : (
+          <>
+            <h1 className="max-w-[15ch] font-display text-[clamp(44px,7vw,64px)] leading-[0.98] font-bold tracking-[-0.04em]">
+              Lo que la gente construye para su ciudad
+            </h1>
+            <p className="mt-7 max-w-[56ch] text-[19px] leading-[1.65] text-muted">
+              Mapas, alertas, archivos y herramientas hechas por vecinos, organizaciones, universidades y gobiernos de
+              toda la Argentina. Tocá una provincia para ver qué hay.
+            </p>
+            <p className="mt-10 font-display text-[22px] font-medium text-ink">
+              {projects.length} proyectos · {provsWith} provincias con proyectos · {nationalCount} en todo el país
+            </p>
+          </>
+        )}
       </section>
 
       {featured && (

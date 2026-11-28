@@ -5,11 +5,13 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getProblems, getProvinces } from "@/lib/data";
 import { DEMO } from "@/lib/db";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Problemas sin resolver",
   description: "Lo que tu ciudad necesita y nadie construyó todavía. Votá, proponé y encará un problema.",
-};
+  path: "/problemas",
+});
 
 export default async function Page() {
   const [problems, provinces] = await Promise.all([getProblems(), getProvinces()]);

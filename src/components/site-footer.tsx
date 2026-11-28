@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { LogoMark } from "./brand";
+import { PROVINCE_SHAPES } from "@/lib/geo";
 import { ReopenConsentButton } from "./cookie-consent";
+
+const PROVINCES = [...PROVINCE_SHAPES].sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 export function SiteFooter() {
   return (
@@ -52,6 +55,18 @@ export function SiteFooter() {
           <span className="text-muted">Notas de prensa de cada provincia</span>
         </div>
       </div>
+      <nav aria-label="Provincias" className="mx-auto max-w-[1240px] px-8 pt-14">
+        <span className="text-[13px] font-semibold text-muted">Tecnología cívica por provincia</span>
+        <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[15px]">
+          {PROVINCES.map((p) => (
+            <li key={p.id}>
+              <Link href={`/provincia/${p.id}`} className="no-underline">
+                {p.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div className="mx-auto max-w-[1240px] overflow-hidden px-8">
         <p
           aria-hidden="true"
