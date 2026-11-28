@@ -4,7 +4,7 @@ import { Problemas } from "@/components/problemas";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getProblems, getProvinces } from "@/lib/data";
-import { DEMO } from "@/lib/supabase";
+import { DEMO } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Problemas sin resolver",

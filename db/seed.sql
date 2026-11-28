@@ -1,7 +1,7 @@
 -- civictech.ar — datos iniciales (generado desde el prototipo, 2026-11-28)
 -- Todo entra como 'publicado'. El estado ('Sin revisar' en la mayoría) es el del prototipo.
 
-insert into public.provinces (id, name) values
+insert into provinces (id, name) values
   ('buenos-aires', 'Buenos Aires'),
   ('catamarca', 'Catamarca'),
   ('chaco', 'Chaco'),
@@ -27,12 +27,12 @@ insert into public.provinces (id, name) values
   ('tierra-del-fuego', 'Tierra del Fuego'),
   ('tucuman', 'Tucumán');
 
-insert into public.open_data_portals (province_id, name, url) values
+insert into open_data_portals (province_id, name, url) values
   ('caba', 'Buenos Aires Data', 'https://buenosaires.gob.ar/datosabiertos'),
   ('santa-fe', 'Datos Rosario', 'https://datos.rosario.gob.ar'),
   ('la-pampa', 'IDE Santa Rosa', null);
 
-insert into public.projects
+insert into projects
   (slug, name, province_id, place, is_national, tipo, tema, description, url, maker,
    status, reviewed_on, repo_url, open_data, review, featured_month) values
   ('hay-bache', 'Hay Bache', 'santa-fe', 'Santa Fe', false, 'Vecinos', 'Calles', 'Reportás un bache en 30 segundos, sin registrarte. Tiene mapa, contador en vivo y ranking de calles rotas.', 'https://haybache.vercel.app', 'Vecinos de Santa Fe', 'Activo', '2026-11-01', null, false, 'publicado', '2026-11-01'),
@@ -104,7 +104,7 @@ insert into public.projects
   ('poblaciones', 'Poblaciones', 'caba', 'Alcance nacional', true, 'Universidad', 'Datos abiertos', 'Plataforma abierta para construir mapas con datos públicos de la Argentina.', null, 'ODSA (UCA) y CONICET', 'Sin revisar', null, null, false, 'publicado', null);
 
 -- Proyectos de alcance nacional que en el prototipo son solo chips: falta tipo, descripción y link.
-insert into public.projects (slug, name, province_id, place, is_national, tema, review) values
+insert into projects (slug, name, province_id, place, is_national, tema, review) values
   ('argentinat', 'ArgentiNat', null, 'Alcance nacional', true, 'Biodiversidad', 'publicado'),
   ('ebird-argentina', 'eBird Argentina', null, 'Alcance nacional', true, 'Aves', 'publicado'),
   ('geovin', 'GeoVin', null, 'Alcance nacional', true, 'Vinchucas', 'publicado'),

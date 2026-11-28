@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { DEMO, publicClient } from "./supabase";
+import { DEMO, db } from "./db";
 import { PROVINCE_SHAPES } from "./geo";
 import demoProjects from "./demo-projects.json";
 import type { Portal, Problem, Project, Province } from "./types";
@@ -20,6 +20,9 @@ const DEMO_PORTALS: Portal[] = [
   { province_id: "la-pampa", name: "IDE Santa Rosa", url: null },
 ];
 
+/** Las filas de postgres.js traen metadatos extra: las paso a objetos planos para la caché. */
+const plain = <T,>(rows: readonly T[]): T[] => rows.map((r) => ({ ...r }));
+
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "es");
 
 export async function getProvinces(): Promise<Province[]> {
@@ -33,9 +36,10 @@ export async function getProjects(): Promise<Project[]> {
   cacheLife("minutes");
   cacheTag("projects");
   if (DEMO) return demoProjects as Project[];
-  const { data, error } = await publicClient().from("public_projects").select("*").order("name");
-  if (error) throw error;
-  return data as Project[];
+  return plain(await db()<Project[]>`
+    select id, slug, name, province_id, place, is_national, tipo, tema, description, url, maker, logo_url,
+           status, reviewed_on, repo_url, open_data, help_wanted, featured_month, likes
+    from public_projects order by name`);
 }
 
 export async function getProblems(): Promise<Problem[]> {
@@ -43,9 +47,9 @@ export async function getProblems(): Promise<Problem[]> {
   cacheLife("minutes");
   cacheTag("problems");
   if (DEMO) return DEMO_PROBLEMS;
-  const { data, error } = await publicClient().from("public_problems").select("*").order("votes", { ascending: false });
-  if (error) throw error;
-  return data as Problem[];
+  return plain(await db()<Problem[]>`
+    select id, title, description, province_id, province_name, city, tema, votes, takers, published_at
+    from public_problems order by votes desc, published_at desc`);
 }
 
 export async function getPortals(): Promise<Portal[]> {
@@ -53,7 +57,5 @@ export async function getPortals(): Promise<Portal[]> {
   cacheLife("days");
   cacheTag("portals");
   if (DEMO) return DEMO_PORTALS;
-  const { data, error } = await publicClient().from("open_data_portals").select("province_id, name, url");
-  if (error) throw error;
-  return data as Portal[];
+  return plain(await db()<Portal[]>`select province_id, name, url from open_data_portals order by name`);
 }

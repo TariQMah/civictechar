@@ -1,0 +1,15 @@
+# Postgres local para desarrollo: `docker compose up -d`
+# DATABASE_URL=postgres://civictech:civictech@localhost:5432/civictech
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: civictech
+      POSTGRES_PASSWORD: civictech
+      POSTGRES_DB: civictech
+    ports:
+      - "5432:5432"
+    volumes:
+      - civictech-db:/var/lib/postgresql/data
+volumes:
+  civictech-db:

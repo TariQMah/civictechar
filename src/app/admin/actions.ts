@@ -2,27 +2,27 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { DEMO, sessionClient } from "@/lib/supabase";
+import { currentAdmin, logout, requestLogin } from "@/lib/auth";
+import { DEMO, db } from "@/lib/db";
+import { EMAIL_ENABLED, mails, sendEmail } from "@/lib/email";
 import { EMAIL_RE, type Estado, type Tipo } from "@/lib/types";
 
-type Result = { ok: true } | { ok: false; error: string };
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+type Result = { ok: true; notified?: boolean } | { ok: false; error: string };
 
 export async function sendMagicLink(email: string): Promise<Result> {
   if (!EMAIL_RE.test(email.trim())) return { ok: false, error: "Revisá el email." };
   if (DEMO) return { ok: true };
-  const supabase = await sessionClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: email.trim(),
-    options: { emailRedirectTo: `${SITE}/auth/callback?next=/admin`, shouldCreateUser: false },
-  });
-  // No decimos si el mail existe o no.
-  if (error && error.status !== 422 && error.status !== 400) return { ok: false, error: "No pudimos mandar el link. Probá en un rato." };
-  return { ok: true };
+  try {
+    await requestLogin(email);
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: "No pudimos mandar el link. Probá en un rato." };
+  }
 }
 
 export async function signOut() {
-  if (!DEMO) await (await sessionClient()).auth.signOut();
+  await logout();
   redirect("/admin/login");
 }
 
@@ -42,10 +42,12 @@ export type ProjectEdit = {
 
 export type ProblemEdit = { title: string; description: string; province_id: string; city: string; tema: string };
 
-const today = () => new Date().toISOString().slice(0, 10);
 const nn = (v: string) => (v.trim() ? v.trim() : null);
 
-/** Guarda los cambios del panel y publica o rechaza en un solo paso. */
+/**
+ * Guarda los cambios del panel y publica o rechaza, todo en una transacción.
+ * Si es un proyecto y hay mail configurado, le avisa a quien lo mandó.
+ */
 export async function decide(
   entity: "project" | "problem",
   id: string,
@@ -55,42 +57,62 @@ export async function decide(
 ): Promise<Result> {
   if (action === "rechazado" && !note?.trim()) return { ok: false, error: "Elegí o escribí un motivo." };
   if (DEMO) return { ok: true };
-  const supabase = await sessionClient();
+  const admin = await currentAdmin();
+  if (!admin) return { ok: false, error: "Se cerró tu sesión. Volvé a entrar." };
 
-  if (edits && action === "publicado") {
-    if (entity === "project") {
-      const e = edits as ProjectEdit;
-      if (e.description.length > 280) return { ok: false, error: "La descripción es demasiado larga." };
-      const { error } = await supabase
-        .from("projects")
-        .update({
-          name: e.name.trim(),
-          url: nn(e.url),
-          description: e.description.trim(),
-          province_id: e.province_id,
-          is_national: e.province_id === null,
-          place: e.province_id === null ? "Alcance nacional" : nn(e.place),
-          tema: nn(e.tema),
-          tipo: e.tipo,
-          status: e.checked ? e.status : "Sin revisar",
-          reviewed_on: e.checked ? today() : null,
-          repo_url: nn(e.repo_url),
-          open_data: e.open_data,
-        })
-        .eq("id", id);
-      if (error) return { ok: false, error: "No se pudieron guardar los cambios: " + error.message };
-    } else {
-      const e = edits as ProblemEdit;
-      const { error } = await supabase
-        .from("problems")
-        .update({ title: e.title.trim(), description: e.description.trim(), province_id: e.province_id, city: nn(e.city), tema: nn(e.tema) })
-        .eq("id", id);
-      if (error) return { ok: false, error: "No se pudieron guardar los cambios: " + error.message };
-    }
+  try {
+    await db().begin(async (tx) => {
+      if (edits && action === "publicado") {
+        if (entity === "project") {
+          const e = edits as ProjectEdit;
+          const national = e.province_id === null;
+          await tx`
+            update projects set
+              name = ${e.name.trim()},
+              url = ${nn(e.url)},
+              description = ${e.description.trim()},
+              province_id = ${e.province_id},
+              is_national = ${national},
+              place = ${national ? "Alcance nacional" : nn(e.place)},
+              tema = ${nn(e.tema)},
+              tipo = ${e.tipo}::project_type,
+              status = ${e.checked ? e.status : "Sin revisar"}::project_status,
+              reviewed_on = ${e.checked ? new Date().toISOString().slice(0, 10) : null}::date,
+              repo_url = ${nn(e.repo_url)},
+              open_data = ${e.open_data}
+            where id = ${id}::uuid`;
+        } else {
+          const e = edits as ProblemEdit;
+          await tx`
+            update problems set title = ${e.title.trim()}, description = ${e.description.trim()},
+              province_id = ${e.province_id}, city = ${nn(e.city)}, tema = ${nn(e.tema)}
+            where id = ${id}::uuid`;
+        }
+      }
+      await tx`select moderate(${entity}, ${id}::uuid, ${action}::review_state, ${note ?? null}, ${admin.email})`;
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    return { ok: false, error: "No se pudo guardar: " + msg };
   }
 
-  const { error } = await supabase.rpc("moderate", { p_entity: entity, p_id: id, p_action: action, p_note: note ?? null });
-  if (error) return { ok: false, error: error.message };
   updateTag(entity === "project" ? "projects" : "problems");
-  return { ok: true };
+
+  // Aviso automático a quien sumó el proyecto.
+  let notified = false;
+  if (entity === "project" && EMAIL_ENABLED) {
+    const [row] = await db()`
+      select s.email::text as email, s.name, p.name as project,
+             coalesce(case when p.is_national then 'todo el país' end, pr.name) as place
+      from project_submissions s
+      join projects p on p.id = s.project_id
+      left join provinces pr on pr.id = p.province_id
+      where s.project_id = ${id}::uuid and s.notified_at is null`;
+    if (row) {
+      const m = action === "publicado" ? mails.published(row.name, row.project, row.place) : mails.rejected(row.name, row.project, note!);
+      notified = await sendEmail(row.email, m.subject, m.text);
+      if (notified) await db()`update project_submissions set notified_at = now() where project_id = ${id}::uuid`;
+    }
+  }
+  return { ok: true, notified };
 }

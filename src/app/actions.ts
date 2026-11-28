@@ -1,11 +1,12 @@
 "use server";
 
-import { DEMO, publicClient } from "@/lib/supabase";
+import { DEMO, db } from "@/lib/db";
+import { mails, sendEmail } from "@/lib/email";
 import { EMAIL_RE, HELP_OPTIONS, type Estado, type Tipo, TIPOS } from "@/lib/types";
 
 export type Result = { ok: true; demo?: boolean } | { ok: false; error: string };
 
-const UUID_RE = /^[0-9a-f-]{36}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function humanCheck(token: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
@@ -28,8 +29,15 @@ export async function subscribeNewsletter(email: string, token = ""): Promise<Re
   if (!EMAIL_RE.test(email.trim())) return fail("Revisá el email.");
   if (!(await humanCheck(token))) return fail("No pudimos verificar que no seas un robot.");
   if (DEMO) return ok();
-  const { error } = await publicClient().rpc("subscribe_newsletter", { p_email: email.trim() });
-  return error ? fail("No pudimos suscribirte. Probá de nuevo.") : ok();
+  try {
+    const [{ token }] = await db()`select subscribe_newsletter(${email.trim()}) as token`;
+    const m = mails.welcome(token);
+    await sendEmail(email.trim(), m.subject, m.text);
+    return ok();
+  } catch (e) {
+    console.error(e);
+    return fail("No pudimos suscribirte. Probá de nuevo.");
+  }
 }
 
 // ───────────── Proyectos ─────────────
@@ -64,30 +72,31 @@ export async function submitProject(input: ProjectInput, token = ""): Promise<Re
   if (!(await humanCheck(token))) return fail("No pudimos verificar que no seas un robot.");
   if (DEMO) return ok();
 
-  const { error } = await publicClient().rpc("submit_project", {
-    p_name: input.name,
-    p_url: input.url,
-    p_description: input.description,
-    p_province_id: input.province_id,
-    p_place: input.place,
-    p_tema: input.tema,
-    p_tipo: input.tipo,
-    p_status: input.status,
-    p_help_wanted: input.help_wanted,
-    p_open_data: input.open_data,
-    p_repo_url: input.repo_url,
-    p_email: input.email,
-    p_role: input.role,
-    p_submitter_name: input.submitter_name,
-  });
-  return error ? fail("No pudimos guardar el proyecto. Probá de nuevo en un rato.") : ok();
+  try {
+    await db()`
+      select submit_project(
+        ${input.name}, ${input.url}, ${input.description}, ${input.province_id}, ${input.place},
+        ${input.tema}, ${input.tipo}::project_type, ${input.status}::project_status,
+        ${input.help_wanted}::text[], ${input.open_data}, ${input.repo_url},
+        ${input.email}, ${input.role}::submitter_role, ${input.submitter_name}
+      )`;
+    return ok();
+  } catch (e) {
+    console.error(e);
+    return fail("No pudimos guardar el proyecto. Probá de nuevo en un rato.");
+  }
 }
 
 export async function toggleLike(projectId: string, voterId: string): Promise<Result> {
   if (!UUID_RE.test(voterId)) return fail("Voto inválido.");
   if (DEMO) return ok();
-  const { error } = await publicClient().rpc("toggle_project_like", { p_project_id: projectId, p_voter_id: voterId });
-  return error ? fail("No se pudo guardar.") : ok();
+  if (!UUID_RE.test(projectId)) return fail("Proyecto inválido.");
+  try {
+    await db()`select toggle_project_like(${projectId}::uuid, ${voterId}::uuid)`;
+    return ok();
+  } catch {
+    return fail("No se pudo guardar.");
+  }
 }
 
 // ───────────── Problemas ─────────────
@@ -101,19 +110,24 @@ export async function submitProblem(
   if (input.title.length > 80 || input.description.length > 200) return fail("Es un poco largo: acortalo.");
   if (!(await humanCheck(token))) return fail("No pudimos verificar que no seas un robot.");
   if (DEMO) return ok();
-  const { error } = await publicClient().rpc("submit_problem", {
-    p_title: input.title,
-    p_description: input.description,
-    p_province_id: input.province_id,
-    p_city: input.city,
-  });
-  return error ? fail("No pudimos guardarlo. Probá de nuevo en un rato.") : ok();
+  try {
+    await db()`select submit_problem(${input.title}, ${input.description}, ${input.province_id}, ${input.city})`;
+    return ok();
+  } catch (e) {
+    console.error(e);
+    return fail("No pudimos guardarlo. Probá de nuevo en un rato.");
+  }
 }
 
 export async function toggleProblem(kind: "vote" | "take", problemId: string, voterId: string): Promise<Result> {
   if (!UUID_RE.test(voterId)) return fail("Voto inválido.");
   if (DEMO) return ok();
-  const fn = kind === "vote" ? "toggle_problem_vote" : "toggle_problem_taker";
-  const { error } = await publicClient().rpc(fn, { p_problem_id: problemId, p_voter_id: voterId });
-  return error ? fail("No se pudo guardar.") : ok();
+  if (!UUID_RE.test(problemId)) return fail("Problema inválido.");
+  try {
+    if (kind === "vote") await db()`select toggle_problem_vote(${problemId}::uuid, ${voterId}::uuid)`;
+    else await db()`select toggle_problem_taker(${problemId}::uuid, ${voterId}::uuid)`;
+    return ok();
+  } catch {
+    return fail("No se pudo guardar.");
+  }
 }

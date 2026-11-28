@@ -1,5 +1,5 @@
 import { revalidateTag } from "next/cache";
-import { DEMO, serviceClient } from "@/lib/supabase";
+import { DEMO, db } from "@/lib/db";
 
 /**
  * Robot semanal (Vercel Cron, ver vercel.json): revisa que cada link responda.
@@ -32,27 +32,23 @@ export async function GET(request: Request) {
   }
   if (DEMO) return Response.json({ demo: true });
 
-  const db = serviceClient();
-  const { data, error } = await db
-    .from("projects")
-    .select("id, url, status, link_failures")
-    .eq("review", "publicado")
-    .not("url", "is", null);
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  const sql = db();
+  const rows = await sql<{ id: string; url: string; status: string; link_failures: number }[]>`
+    select id, url, status, link_failures from projects where review = 'publicado' and url is not null`;
 
   let paused = 0;
   let failing = 0;
-  for (const p of data) {
-    const ok = await alive(p.url as string);
+  for (const p of rows) {
+    const ok = await alive(p.url);
     const failures = ok ? 0 : p.link_failures + 1;
     const pause = !ok && failures >= 3 && (p.status === "Activo" || p.status === "Prototipo");
     if (!ok) failing++;
     if (pause) paused++;
-    await db
-      .from("projects")
-      .update({ link_checked_at: new Date().toISOString(), link_failures: failures, ...(pause ? { status: "Pausado" } : {}) })
-      .eq("id", p.id);
+    await sql`
+      update projects set link_checked_at = now(), link_failures = ${failures},
+        status = case when ${pause} then 'Pausado'::project_status else status end
+      where id = ${p.id}::uuid`;
   }
   if (paused) revalidateTag("projects", "max");
-  return Response.json({ checked: data.length, failing, paused });
+  return Response.json({ checked: rows.length, failing, paused });
 }

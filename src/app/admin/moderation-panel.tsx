@@ -53,12 +53,14 @@ export function ModerationPanel({
   provinces,
   admin,
   demo = false,
+  emailEnabled = false,
 }: {
   queue: QueueItem[];
   log: LogEntry[];
   provinces: Province[];
   admin: string;
   demo?: boolean;
+  emailEnabled?: boolean;
 }) {
   const [items, setItems] = useState<Draft[]>(() => queue.map((q) => ({ ...q, checked: false })));
   const [log, setLog] = useState(initialLog);
@@ -100,10 +102,13 @@ export function ModerationPanel({
           ? `¡Hola${cur.submitter_name ? " " + cur.submitter_name : ""}! Ya publicamos ${cur.title} en el mapa de ${provName(cur.province_id)}. Gracias por sumarlo.\n\nhttps://civictech.ar`
           : `¡Hola${cur.submitter_name ? " " + cur.submitter_name : ""}! Gracias por sumar ${cur.title}. Por ahora no lo publicamos: ${note}.\n\nSi querés, respondé este mail y lo vemos.`,
       );
+      const notified = r.ok && r.notified;
       setToast({
         ok: pub,
-        text: `${pub ? "Publicado" : "Rechazado"}: «${cur.title}».${pub && isProject ? ` Ya aparece en ${provName(cur.province_id)}.` : ""}`,
-        mail: cur.email ? `mailto:${cur.email}?subject=${subject}&body=${body}` : undefined,
+        text:
+          `${pub ? "Publicado" : "Rechazado"}: «${cur.title}».${pub && isProject ? ` Ya aparece en ${provName(cur.province_id)}.` : ""}` +
+          (notified ? ` Le avisamos por mail a ${cur.email}.` : ""),
+        mail: cur.email && !notified ? `mailto:${cur.email}?subject=${subject}&body=${body}` : undefined,
       });
       setLog((l) => [
         { id: "local-" + Date.now(), entity: cur.entity, action: pub ? "publicar" : "rechazar", note: note ?? "", title: cur.title, at: new Date().toISOString() },
@@ -382,7 +387,9 @@ export function ModerationPanel({
                 <div className="flex flex-col gap-4 rounded-3xl bg-white px-8 py-6">
                   {rejecting && (
                     <div className="flex flex-col gap-3">
-                      <p className="m-0 font-semibold">¿Por qué no entra? Después le podés avisar por mail.</p>
+                      <p className="m-0 font-semibold">
+                        ¿Por qué no entra? {emailEnabled ? "Se lo mandamos por mail a quien lo sumó." : "Después le podés avisar por mail."}
+                      </p>
                       <div className="flex flex-wrap gap-2">
                         {REASONS[cur.entity].map((r) => (
                           <button

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getProjects, getProvinces } from "@/lib/data";
-import { DEMO, sessionClient } from "@/lib/supabase";
+import Link from "next/link";
+import { currentAdmin } from "@/lib/auth";
+import { DEMO, db } from "@/lib/db";
+import { EMAIL_ENABLED } from "@/lib/email";
 import { normalize } from "@/lib/types";
 import { type LogEntry, ModerationPanel, type QueueItem } from "./moderation-panel";
-import { signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Moderación", robots: { index: false } };
 
@@ -33,73 +35,61 @@ async function Admin() {
     return <ModerationPanel queue={queue} log={[]} provinces={provinces} admin="Modo demo" demo />;
   }
 
-  const supabase = await sessionClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!user || !isAdmin) {
+  const admin = await currentAdmin();
+  if (!admin) {
     return (
       <main className="grid min-h-screen place-items-center bg-soft px-6">
         <div className="max-w-[420px] rounded-3xl bg-white p-8">
-          <h1 className="font-display text-2xl font-bold">No tenés acceso</h1>
-          <p className="mt-2 text-[15px] text-muted">Tu cuenta no está en la lista de admins.</p>
-          <form action={signOut} className="mt-5">
-            <button className="min-h-11 cursor-pointer rounded-full border-[1.5px] border-ink bg-white px-5 font-semibold">Salir</button>
-          </form>
+          <h1 className="font-display text-2xl font-bold">Tu sesión venció</h1>
+          <p className="mt-2 text-[15px] text-muted">Pedí un link nuevo para entrar.</p>
+          <Link href="/admin/login" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-semibold text-white no-underline hover:text-white">
+            Entrar
+          </Link>
         </div>
       </main>
     );
   }
 
-  const [pp, pb, lg, me] = await Promise.all([
-    supabase
-      .from("projects")
-      .select("id, name, url, description, province_id, place, tema, tipo, status, repo_url, open_data, help_wanted, created_at, project_submissions(email, name, role)")
-      .eq("review", "pendiente")
-      .order("created_at"),
-    supabase.from("problems").select("id, title, description, province_id, city, tema, created_at").eq("review", "pendiente").order("created_at"),
-    supabase.from("moderation_log").select("id, entity, entity_id, action, note, created_at").order("created_at", { ascending: false }).limit(50),
-    supabase.from("admins").select("name").eq("user_id", user.id).single(),
+  const sql = db();
+  type Row = {
+    id: string; name: string; url: string | null; description: string | null; province_id: string | null; place: string | null;
+    tema: string | null; tipo: QueueItem["tipo"]; status: QueueItem["status"]; repo_url: string | null; open_data: boolean;
+    help_wanted: string[]; created_at: string; email: string | null; submitter_name: string | null; role: QueueItem["role"];
+  };
+  const [pp, pb, lg] = await Promise.all([
+    sql<Row[]>`
+      select p.id, p.name, p.url, p.description, p.province_id, p.place, p.tema, p.tipo, p.status, p.repo_url,
+             p.open_data, p.help_wanted, p.created_at, s.email::text as email, s.name as submitter_name, s.role
+      from projects p left join project_submissions s on s.project_id = p.id
+      where p.review = 'pendiente' order by p.created_at`,
+    sql<{ id: string; title: string; description: string; province_id: string; city: string | null; tema: string | null; created_at: string }[]>`
+      select id, title, description, province_id, city, tema, created_at
+      from problems where review = 'pendiente' order by created_at`,
+    sql<{ id: string; entity: "project" | "problem"; action: string; note: string | null; at: string; title: string | null }[]>`
+      select l.id::text, l.entity, l.action, l.note, l.created_at as at, coalesce(p.name, pb.title) as title
+      from moderation_log l
+      left join projects p on l.entity = 'project' and p.id = l.entity_id
+      left join problems pb on l.entity = 'problem' and pb.id = l.entity_id
+      order by l.created_at desc limit 50`,
   ]);
 
-  type Sub = { email: string; name: string | null; role: "autor" | "conocido" };
   const queue: QueueItem[] = [
-    ...(pp.data ?? []).map((p) => {
-      const s = (Array.isArray(p.project_submissions) ? p.project_submissions[0] : p.project_submissions) as Sub | null;
-      return {
-        entity: "project" as const, id: p.id, title: p.name, url: p.url ?? "", description: p.description ?? "",
-        province_id: p.province_id, city: p.place ?? "", tema: p.tema ?? "", tipo: p.tipo, status: p.status,
-        repo_url: p.repo_url ?? "", open_data: p.open_data, help_wanted: p.help_wanted ?? [],
-        email: s?.email ?? null, submitter_name: s?.name ?? null, role: s?.role ?? null, created_at: p.created_at,
-        dupOf: findDup(p.name, names),
-      };
-    }),
-    ...(pb.data ?? []).map((p) => ({
+    ...pp.map((p) => ({
+      entity: "project" as const, id: p.id, title: p.name, url: p.url ?? "", description: p.description ?? "",
+      province_id: p.province_id, city: p.place ?? "", tema: p.tema ?? "", tipo: p.tipo, status: p.status,
+      repo_url: p.repo_url ?? "", open_data: p.open_data, help_wanted: p.help_wanted ?? [],
+      email: p.email, submitter_name: p.submitter_name, role: p.role, created_at: p.created_at,
+      dupOf: findDup(p.name, names),
+    })),
+    ...pb.map((p) => ({
       entity: "problem" as const, id: p.id, title: p.title, url: "", description: p.description, province_id: p.province_id,
       city: p.city ?? "", tema: p.tema ?? "", tipo: null, status: "Sin revisar" as const, repo_url: "", open_data: false,
       help_wanted: [], email: null, submitter_name: null, role: null, created_at: p.created_at, dupOf: null,
     })),
   ];
+  const log: LogEntry[] = lg.map((l) => ({ id: l.id, entity: l.entity, action: l.action, note: l.note ?? "", title: l.title ?? "(borrado)", at: l.at }));
 
-  // Nombres para el historial
-  const ids = (lg.data ?? []).map((l) => l.entity_id);
-  const [lp, lb] = ids.length
-    ? await Promise.all([
-        supabase.from("projects").select("id, name").in("id", ids),
-        supabase.from("problems").select("id, title").in("id", ids),
-      ])
-    : [{ data: [] }, { data: [] }];
-  const titleOf = new Map<string, string>([
-    ...((lp.data ?? []) as { id: string; name: string }[]).map((x) => [x.id, x.name] as [string, string]),
-    ...((lb.data ?? []) as { id: string; title: string }[]).map((x) => [x.id, x.title] as [string, string]),
-  ]);
-  const log: LogEntry[] = (lg.data ?? []).map((l) => ({
-    id: String(l.id), entity: l.entity as "project" | "problem", action: l.action, note: l.note ?? "",
-    title: titleOf.get(l.entity_id) ?? "(borrado)", at: l.created_at,
-  }));
-
-  return <ModerationPanel queue={queue} log={log} provinces={provinces} admin={me.data?.name ?? user.email ?? "admin"} />;
+  return <ModerationPanel queue={queue} log={log} provinces={provinces} admin={admin.name} emailEnabled={EMAIL_ENABLED} />;
 }
 
 export default function Page() {

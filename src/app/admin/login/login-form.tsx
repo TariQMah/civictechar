@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import { LogoMark, Wordmark } from "@/components/brand";
 import { sendMagicLink } from "../actions";
 
-export function LoginForm() {
+export function LoginForm({ localHint }: { localHint: boolean }) {
+  const linkError = useSearchParams().get("error") === "link";
   const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(linkError ? "Ese link venció o ya se usó. Pedí uno nuevo." : "");
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
   return (
@@ -20,6 +22,7 @@ export function LoginForm() {
       {sent ? (
         <p role="status" className="mt-3 text-[15px] leading-[1.6] text-muted">
           Si <b className="text-ink">{email}</b> es admin, te llegó un link para entrar. Revisá también el spam.
+          {localHint && " En local no se mandan mails: el link aparece en la terminal donde corre npm run dev."}
         </p>
       ) : (
         <form
