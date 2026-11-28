@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountUp } from "./count-up";
 
 /** Ciudades con proyectos en el mapa. La última repite la primera para que el loop no salte. */
 const CITIES = ["Santa Fe", "Rosario", "Córdoba", "Jujuy", "Mendoza", "Neuquén", "Ushuaia", "Posadas", "Santa Fe"];
@@ -62,9 +63,9 @@ export function HeroNational({ total, provsWith, national }: { total: number; pr
       <Actions />
       <Stats
         items={[
-          { value: total, label: "proyectos en el mapa" },
-          { value: <>{provsWith}<span className="text-[#9ca3af]">/24</span></>, label: "provincias con proyectos" },
-          { value: national, label: "para participar desde todo el país" },
+          { value: <CountUp to={total} />, label: "proyectos en el mapa" },
+          { value: <><CountUp to={provsWith} /><span className="text-[#9ca3af]">/24</span></>, label: "provincias con proyectos" },
+          { value: <CountUp to={national} />, label: "para participar desde todo el país" },
         ]}
       />
     </section>
@@ -97,8 +98,8 @@ export function HeroProvince({
       <Actions />
       <Stats
         items={[
-          { value: count, label: `${count === 1 ? "proyecto" : "proyectos"} en ${name}` },
-          { value: national, label: "para participar desde todo el país" },
+          { value: <CountUp to={count} />, label: `${count === 1 ? "proyecto" : "proyectos"} en ${name}` },
+          { value: <CountUp to={national} />, label: "para participar desde todo el país" },
         ]}
       />
     </section>

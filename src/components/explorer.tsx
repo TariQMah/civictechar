@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { toggleLike } from "@/app/actions";
 import { PROVINCE_SHAPES } from "@/lib/geo";
 import { type Portal, type Project, TIPOS, normalize, plural } from "@/lib/types";
@@ -43,6 +43,35 @@ export function Explorer({
   const [liked, setLiked] = useState<Record<string, true>>({});
   const [likedAtLoad, setLikedAtLoad] = useState<Record<string, true>>({});
   const [, startTransition] = useTransition();
+  // Animación de entrada del mapa: "done" en el servidor (se ve completo sin JS),
+  // "pre" escondido hasta que entra en pantalla, "in" mientras se arma.
+  const [mapPhase, setMapPhase] = useState<"pre" | "in" | "done">("done");
+  const mapRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        setMapPhase("in");
+        timer = window.setTimeout(() => setMapPhase("done"), 2200);
+      },
+      { threshold: 0.25 },
+    );
+    // Solo si todavía no está a la vista: si ya se ve, no lo escondemos.
+    const r = el.getBoundingClientRect();
+    if (r.top > window.innerHeight) {
+      setMapPhase("pre");
+      io.observe(el);
+    }
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const v = loadVoter();
@@ -53,6 +82,12 @@ export function Explorer({
   }, []);
 
   const located = useMemo(() => projects.filter((p) => p.province_id), [projects]);
+  // Orden de norte a sur para que el mapa se arme de arriba hacia abajo.
+  const northToSouth = useMemo(() => {
+    const top = (d: string) => Math.min(...Array.from(d.matchAll(/[\d.]+,([\d.]+)/g), (m) => Number(m[1])));
+    const ids = [...PROVINCE_SHAPES].sort((a, b) => top(a.d) - top(b.d)).map((p) => p.id);
+    return (id: string) => ids.indexOf(id);
+  }, []);
   const national = useMemo(() => projects.filter((p) => p.is_national), [projects]);
   const count = useMemo(() => {
     const m: Record<string, number> = {};
@@ -139,7 +174,9 @@ export function Explorer({
         <p className="mb-2 text-sm text-muted">
           {sel === ALL ? "Mostrando todo el país" : `${plural(inSel.length, "proyecto", "proyectos")} en la provincia`}
         </p>
-        <h2 className="font-display text-[44px] leading-none font-bold tracking-[-0.03em]">{nameOf(sel)}</h2>
+        <h2 key={sel} className="swap-in font-display text-[44px] leading-none font-bold tracking-[-0.03em]">
+          {nameOf(sel)}
+        </h2>
       </div>
 
       <div role="search" className="mt-7 flex flex-col gap-5 rounded-3xl bg-soft p-6">
@@ -257,18 +294,19 @@ export function Explorer({
             </span>
           </div>
           <svg
-            className="map-3d block h-auto max-h-[820px] w-full overflow-visible"
+            ref={mapRef}
+            className={`map-3d block h-auto max-h-[820px] w-full overflow-visible ${mapPhase === "done" ? "" : `map-${mapPhase}`}`}
             viewBox="0 -10 440 1010"
             role="group"
             aria-label="Mapa de Argentina por provincia. Usá también el selector de provincia."
             onMouseLeave={() => setHover(null)}
           >
-            <g transform="translate(0 12)" aria-hidden="true" style={{ pointerEvents: "none" }}>
+            <g className="map-ext" transform="translate(0 12)" aria-hidden="true" style={{ pointerEvents: "none" }}>
               {shapes.map((p) => (
                 <path key={p.id} d={p.d} fill="#aab4c6" stroke="#aab4c6" strokeWidth={1} />
               ))}
             </g>
-            <g transform="translate(0 6)" aria-hidden="true" style={{ pointerEvents: "none" }}>
+            <g className="map-ext" transform="translate(0 6)" aria-hidden="true" style={{ pointerEvents: "none" }}>
               {shapes.map((p) => (
                 <path key={p.id} d={p.d} fill="#c4ccda" stroke="#c4ccda" strokeWidth={1} />
               ))}
@@ -282,6 +320,7 @@ export function Explorer({
                   stroke="#ffffff"
                   strokeWidth={1.1}
                   strokeLinejoin="round"
+                  style={{ "--d": `${northToSouth(p.id) * 55}ms` } as React.CSSProperties}
                   onMouseEnter={() => setHover(p.id)}
                 />
               </a>
@@ -361,10 +400,15 @@ export function Explorer({
             </div>
           )}
 
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-7">
-            {shown.map((p) => (
+          {/* La key cambia con los filtros: las fichas se vuelven a montar y entran escalonadas. */}
+          <div
+            key={[sel, tema, tsel, qn, who, ...TOGGLES.map(([k]) => (fl[k] ? k : ""))].join("|")}
+            className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-7"
+          >
+            {shown.map((p, i) => (
+              <div key={p.id} className="reveal">
+                <div className="card-in h-full [&>article]:h-full" style={{ "--i": Math.min(i, 12) } as React.CSSProperties}>
               <ProjectCard
-                key={p.id}
                 p={p}
                 liked={!!liked[p.id]}
                 likes={likesOf(p)}
@@ -375,6 +419,8 @@ export function Explorer({
                   setTema("todos");
                 }}
               />
+                </div>
+              </div>
             ))}
           </div>
 
