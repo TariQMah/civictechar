@@ -18,7 +18,7 @@ cp .env.example .env.local
    - Neon: creá un proyecto (o una rama `dev`) y pegá la connection string *pooled*.
 2. Creá las tablas y cargá los proyectos: `npm run db:setup`.
 3. Hacete admin: `npm run admin:add -- tu@mail.com "Ariel"`.
-4. Corré `npm run dev` y entrá a http://localhost:3000/admin. Pedí el link: sin `RESEND_API_KEY`, el mail con el link aparece en la terminal.
+4. Corré `npm run dev` y entrá a http://localhost:3000/admin. Pedí el link: sin `BREVO_API_KEY`, el mail con el link aparece en la terminal.
 
 | Script | Qué hace |
 |---|---|
@@ -30,8 +30,8 @@ cp .env.example .env.local
 ## Producción (Vercel + Neon)
 
 1. Creá la base en Neon y corré `DATABASE_URL=… npm run db:setup` y `npm run admin:add` apuntando a ella.
-2. En Vercel cargá `DATABASE_URL` (la pooled), `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `EMAIL_FROM` y `CRON_SECRET`.
-3. En Resend verificá el dominio `civictech.ar` para poder mandar desde `hola@civictech.ar`.
+2. En Vercel cargá `DATABASE_URL` (la pooled), `NEXT_PUBLIC_SITE_URL`, `BREVO_API_KEY`, `EMAIL_FROM` y `CRON_SECRET`.
+3. En Brevo verificá el dominio `civictech.ar` (Senders, Domains & Dedicated IPs → Domains) para poder mandar desde `hola@civictech.ar`.
 4. El cron de `vercel.json` corre el robot de links los lunes a la mañana.
 
 ## Páginas
@@ -55,7 +55,7 @@ cp .env.example .env.local
 - `src/lib/data.ts`: lecturas con `"use cache"` y tags (`projects`, `problems`). El panel invalida con `updateTag` al publicar.
 - `src/app/actions.ts`: server actions públicas (sumar, votar, newsletter).
 - `src/lib/auth.ts`: login del panel. Tokens de un solo uso que vencen a los 15 minutos, sesiones de 30 días en cookie `httpOnly`. En la base solo se guardan hashes.
-- `src/lib/email.ts`: mails con Resend (por HTTP, sin dependencias). Sin clave, los muestra en la terminal.
+- `src/lib/email.ts`: mails con Brevo (por HTTP, sin dependencias). Sin clave, los muestra en la terminal.
 - `src/app/admin/`: panel de moderación. Al publicar o rechazar un proyecto le avisa por mail a quien lo mandó.
 - `src/proxy.ts`: si no hay cookie de sesión, `/admin` manda al login (en Next 16 `middleware` se llama `proxy`).
 - `src/lib/consent.ts` y `src/components/cookie-consent.tsx`: aviso de cookies. Google Analytics solo se carga cuando la persona acepta, y si después lo desactiva se borran las cookies `_ga`.
@@ -66,6 +66,6 @@ cp .env.example .env.local
 
 - [ ] Completar los datos marcados en amarillo en `/legales` y hacerlo revisar por un abogado.
 - [ ] Registrar la base de datos ante la AAIP.
-- [ ] Configurar Resend (dominio verificado) y Turnstile (anti-spam).
+- [ ] Configurar Brevo (dominio verificado) y Turnstile (anti-spam).
 - [ ] Completar los 9 proyectos nacionales que vienen sin descripción (ArgentiNat, eBird, etc.).
 - [ ] Revisar los proyectos "Sin revisar".
