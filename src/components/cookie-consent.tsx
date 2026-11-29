@@ -7,7 +7,15 @@ import { reopenConsent, saveChoice, useConsent } from "@/lib/consent";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-export function Switch({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
+export function Switch({
+  on,
+  onToggle,
+  label,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  label: string;
+}) {
   return (
     <button
       type="button"
@@ -35,7 +43,10 @@ export function CookieConsent() {
     <>
       {choice === "todas" && GA_ID && (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+            strategy="afterInteractive"
+          />
           <Script id="ga" strategy="afterInteractive">
             {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
           </Script>
@@ -47,9 +58,12 @@ export function CookieConsent() {
           aria-label="Aviso de cookies"
           className="fixed bottom-6 left-6 z-50 box-border w-[min(440px,calc(100vw-48px))] rounded-[22px] border border-line bg-white p-6 shadow-[0_24px_48px_-20px_rgba(17,24,39,.35)]"
         >
-          <p className="m-0 font-display text-[19px] font-bold tracking-[-0.02em]">¿Nos dejás medir?</p>
+          <p className="m-0 font-display text-[19px] font-bold tracking-[-0.02em]">
+            ¿Nos dejás medir?
+          </p>
           <p className="mt-2 text-[15px] leading-[1.55] text-muted">
-            Usamos cookies de analítica para saber qué partes del mapa sirven. Solo se activan si aceptás.{" "}
+            Usamos cookies de analítica para saber qué partes del mapa sirven.
+            Solo se activan si aceptás.{" "}
             <Link href="/legales#cookies" className="text-ink">
               Ver cookies
             </Link>
@@ -59,16 +73,26 @@ export function CookieConsent() {
               <div className="flex items-center justify-between gap-4 border-b border-line-soft py-3.5">
                 <div>
                   <p className="m-0 text-[15px] font-semibold">Necesarias</p>
-                  <p className="mt-0.5 text-sm text-muted">Hacen funcionar el sitio.</p>
+                  <p className="mt-0.5 text-sm text-muted">
+                    Hacen funcionar el sitio.
+                  </p>
                 </div>
-                <span className="flex-none text-[13px] font-semibold text-muted">Siempre activas</span>
+                <span className="flex-none text-[13px] font-semibold text-muted">
+                  Siempre activas
+                </span>
               </div>
               <div className="flex items-center justify-between gap-4 py-3.5">
                 <div>
                   <p className="m-0 text-[15px] font-semibold">Analítica</p>
-                  <p className="mt-0.5 text-sm text-muted">Google Analytics, sin tu IP.</p>
+                  <p className="mt-0.5 text-sm text-muted">
+                    Google Analytics, sin tu IP.
+                  </p>
                 </div>
-                <Switch on={an} onToggle={() => setAn(!an)} label="Cookies de analítica" />
+                <Switch
+                  on={an}
+                  onToggle={() => setAn(!an)}
+                  label="Cookies de analítica"
+                />
               </div>
             </div>
           )}
@@ -90,7 +114,9 @@ export function CookieConsent() {
           </div>
           <button
             type="button"
-            onClick={() => (config ? saveChoice(an ? "todas" : "necesarias") : setConfig(true))}
+            onClick={() =>
+              config ? saveChoice(an ? "todas" : "necesarias") : setConfig(true)
+            }
             className="mt-3 cursor-pointer border-0 bg-transparent px-0 py-1.5 text-sm font-medium text-muted underline"
           >
             {config ? "Guardar mi elección" : "Elegir qué aceptar"}
@@ -101,7 +127,11 @@ export function CookieConsent() {
   );
 }
 
-export function ReopenConsentButton({ className = "" }: { className?: string }) {
+export function ReopenConsentButton({
+  className = "",
+}: {
+  className?: string;
+}) {
   return (
     <button
       type="button"

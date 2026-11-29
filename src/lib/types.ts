@@ -7,7 +7,8 @@ export type Tipo =
   | "Gobierno"
   | "Espacio político";
 
-export type Estado = "Activo" | "Prototipo" | "Pausado" | "Archivado" | "Sin revisar";
+export type Estado =
+  "Activo" | "Prototipo" | "Pausado" | "Archivado" | "Sin revisar";
 
 export type Project = {
   id: string;
@@ -65,15 +66,60 @@ export const ESTADOS: Record<Estado, string> = {
   "Sin revisar": "#d1d5db",
 };
 
-export const HELP_OPTIONS = ["Programación", "Diseño", "Datos", "Difusión", "Testeo", "Financiamiento"] as const;
+export const HELP_OPTIONS = [
+  "Programación",
+  "Diseño",
+  "Datos",
+  "Difusión",
+  "Testeo",
+  "Financiamiento",
+] as const;
 
 export const TEMAS = [
-  "Reclamos", "Calles", "Inundaciones", "Ambiente", "Transporte", "Seguridad", "Patrimonio", "Historia",
-  "Salud", "Educación", "Participación", "Transparencia", "Datos abiertos", "Otro",
+  "Reclamos",
+  "Calles",
+  "Inundaciones",
+  "Ambiente",
+  "Transporte",
+  "Seguridad",
+  "Patrimonio",
+  "Historia",
+  "Salud",
+  "Educación",
+  "Participación",
+  "Transparencia",
+  "Datos abiertos",
+  "Otro",
 ];
 
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MESES = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+const MESES_LARGOS = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
 
 /** '2026-11-01' → 'nov 2026' */
 export function shortMonth(iso: string) {

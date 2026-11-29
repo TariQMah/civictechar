@@ -14,7 +14,9 @@ async function alive(url: string) {
         method,
         redirect: "follow",
         signal: AbortSignal.timeout(10_000),
-        headers: { "User-Agent": "civictech.ar link checker (+https://civictech.ar)" },
+        headers: {
+          "User-Agent": "civictech.ar link checker (+https://civictech.ar)",
+        },
       });
       if (res.status < 400) return true;
       if (method === "GET") return false;
@@ -33,7 +35,9 @@ export async function GET(request: Request) {
   if (DEMO) return Response.json({ demo: true });
 
   const sql = db();
-  const rows = await sql<{ id: string; url: string; status: string; link_failures: number }[]>`
+  const rows = await sql<
+    { id: string; url: string; status: string; link_failures: number }[]
+  >`
     select id, url, status, link_failures from projects where review = 'publicado' and url is not null`;
 
   let paused = 0;
@@ -41,7 +45,10 @@ export async function GET(request: Request) {
   for (const p of rows) {
     const ok = await alive(p.url);
     const failures = ok ? 0 : p.link_failures + 1;
-    const pause = !ok && failures >= 3 && (p.status === "Activo" || p.status === "Prototipo");
+    const pause =
+      !ok &&
+      failures >= 3 &&
+      (p.status === "Activo" || p.status === "Prototipo");
     if (!ok) failing++;
     if (pause) paused++;
     await sql`

@@ -21,7 +21,8 @@ const token = () => randomBytes(32).toString("base64url");
 export type Admin = { email: string; name: string };
 
 export async function requestLogin(email: string) {
-  const [admin] = await db()`select email from admins where email = ${email.trim().toLowerCase()}`;
+  const [admin] =
+    await db()`select email from admins where email = ${email.trim().toLowerCase()}`;
   if (!admin) return; // no decimos si existe o no
   const t = token();
   await db()`delete from login_tokens where expires_at < now() or used_at is not null`;
@@ -66,6 +67,7 @@ export async function currentAdmin(): Promise<Admin | null> {
 export async function logout() {
   const store = await cookies();
   const sid = store.get(SESSION_COOKIE)?.value;
-  if (sid && !DEMO) await db()`delete from sessions where id_hash = ${hash(sid)}`;
+  if (sid && !DEMO)
+    await db()`delete from sessions where id_hash = ${hash(sid)}`;
   store.delete(SESSION_COOKIE);
 }

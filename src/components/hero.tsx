@@ -2,7 +2,17 @@ import Link from "next/link";
 import { CountUp } from "./count-up";
 
 /** Ciudades con proyectos en el mapa. La última repite la primera para que el loop no salte. */
-const CITIES = ["Santa Fe", "Rosario", "Córdoba", "Jujuy", "Mendoza", "Neuquén", "Ushuaia", "Posadas", "Santa Fe"];
+const CITIES = [
+  "Santa Fe",
+  "Rosario",
+  "Córdoba",
+  "Jujuy",
+  "Mendoza",
+  "Neuquén",
+  "Ushuaia",
+  "Posadas",
+  "Santa Fe",
+];
 
 type Stat = { value: React.ReactNode; label: string };
 
@@ -10,8 +20,13 @@ function Stats({ items }: { items: Stat[] }) {
   return (
     <div className="mt-20 flex flex-wrap gap-8">
       {items.map((s) => (
-        <div key={s.label} className="flex-[1_1_220px] border-t-[1.5px] border-ink pt-7">
-          <p className="m-0 font-display text-[56px] leading-none font-bold tracking-[-0.04em]">{s.value}</p>
+        <div
+          key={s.label}
+          className="flex-[1_1_220px] border-t-[1.5px] border-ink pt-7"
+        >
+          <p className="m-0 font-display text-[56px] leading-none font-bold tracking-[-0.04em]">
+            {s.value}
+          </p>
           <p className="mt-2.5 text-[15px] text-muted">{s.label}</p>
         </div>
       ))}
@@ -38,13 +53,24 @@ function Actions() {
   );
 }
 
-const h1 = "m-0 font-display text-[clamp(52px,10.5vw,124px)] leading-none font-bold tracking-[-0.055em]";
+const h1 =
+  "m-0 font-display text-[clamp(52px,10.5vw,124px)] leading-none font-bold tracking-[-0.055em]";
 
 /** Hero de la home: tipografía grande y la ciudad que va rotando. */
-export function HeroNational({ total, provsWith, national }: { total: number; provsWith: number; national: number }) {
+export function HeroNational({
+  total,
+  provsWith,
+  national,
+}: {
+  total: number;
+  provsWith: number;
+  national: number;
+}) {
   return (
     <section id="top" className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-24">
-      <p className="mb-7 text-[15px] font-medium text-muted">El mapa de la tecnología cívica argentina</p>
+      <p className="mb-7 text-[15px] font-medium text-muted">
+        El mapa de la tecnología cívica argentina
+      </p>
       <h1 className={h1} aria-label="Lo que la gente construye para tu ciudad">
         <span aria-hidden="true">
           Lo que la gente
@@ -64,8 +90,19 @@ export function HeroNational({ total, provsWith, national }: { total: number; pr
       <Stats
         items={[
           { value: <CountUp to={total} />, label: "proyectos en el mapa" },
-          { value: <><CountUp to={provsWith} /><span className="text-[#9ca3af]">/24</span></>, label: "provincias con proyectos" },
-          { value: <CountUp to={national} />, label: "para participar desde todo el país" },
+          {
+            value: (
+              <>
+                <CountUp to={provsWith} />
+                <span className="text-[#9ca3af]">/24</span>
+              </>
+            ),
+            label: "provincias con proyectos",
+          },
+          {
+            value: <CountUp to={national} />,
+            label: "para participar desde todo el país",
+          },
         ]}
       />
     </section>
@@ -84,7 +121,9 @@ export function HeroProvince({
 }) {
   return (
     <section id="top" className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-24">
-      <p className="mb-7 text-[15px] font-medium text-muted">El mapa de la tecnología cívica argentina</p>
+      <p className="mb-7 text-[15px] font-medium text-muted">
+        El mapa de la tecnología cívica argentina
+      </p>
       <h1 className={h1}>
         Tecnología cívica
         <br />
@@ -98,8 +137,14 @@ export function HeroProvince({
       <Actions />
       <Stats
         items={[
-          { value: <CountUp to={count} />, label: `${count === 1 ? "proyecto" : "proyectos"} en ${name}` },
-          { value: <CountUp to={national} />, label: "para participar desde todo el país" },
+          {
+            value: <CountUp to={count} />,
+            label: `${count === 1 ? "proyecto" : "proyectos"} en ${name}`,
+          },
+          {
+            value: <CountUp to={national} />,
+            label: "para participar desde todo el país",
+          },
         ]}
       />
     </section>

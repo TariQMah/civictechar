@@ -7,13 +7,24 @@ import { useEffect, useRef, useState } from "react";
  * El HTML del servidor ya trae el valor final (Google y sin JS lo ven bien);
  * respeta "reducir movimiento".
  */
-export function CountUp({ to, duration = 1100 }: { to: number; duration?: number }) {
+export function CountUp({
+  to,
+  duration = 1100,
+}: {
+  to: number;
+  duration?: number;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const [n, setN] = useState(to);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || to <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !el ||
+      to <= 0 ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     let raf = 0;
     const run = () => {
       const t0 = performance.now();

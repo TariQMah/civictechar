@@ -3,7 +3,10 @@ import { Suspense } from "react";
 import { EMAIL_ENABLED } from "@/lib/email";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Entrar al panel", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Entrar al panel",
+  robots: { index: false },
+};
 
 export default function Page() {
   return (

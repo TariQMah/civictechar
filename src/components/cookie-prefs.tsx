@@ -17,14 +17,20 @@ export function CookiePrefs() {
         <div className="flex items-center justify-between gap-5 border-b border-line-soft py-[18px]">
           <div>
             <p className="!m-0 font-semibold !text-ink">Necesarias</p>
-            <p className="!mt-0.5 !mb-0 !text-[15px]">Hacen funcionar el sitio. No se pueden apagar.</p>
+            <p className="!mt-0.5 !mb-0 !text-[15px]">
+              Hacen funcionar el sitio. No se pueden apagar.
+            </p>
           </div>
-          <span className="flex-none text-sm font-semibold text-muted">Siempre activas</span>
+          <span className="flex-none text-sm font-semibold text-muted">
+            Siempre activas
+          </span>
         </div>
         <div className="flex items-center justify-between gap-5 py-[18px]">
           <div>
             <p className="!m-0 font-semibold !text-ink">Analítica</p>
-            <p className="!mt-0.5 !mb-0 !text-[15px]">Nos ayuda a saber qué partes del mapa sirven.</p>
+            <p className="!mt-0.5 !mb-0 !text-[15px]">
+              Nos ayuda a saber qué partes del mapa sirven.
+            </p>
           </div>
           <Switch
             on={ready && an}
@@ -48,7 +54,10 @@ export function CookiePrefs() {
           Guardar mi elección
         </button>
         {saved && (
-          <span role="status" className="text-[15px] font-medium text-[#166534]">
+          <span
+            role="status"
+            className="text-[15px] font-medium text-[#166534]"
+          >
             ✓ Guardado: {an ? "necesarias y analítica." : "solo necesarias."}
           </span>
         )}

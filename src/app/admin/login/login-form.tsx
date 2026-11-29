@@ -9,20 +9,29 @@ import { sendMagicLink } from "../actions";
 export function LoginForm({ localHint }: { localHint: boolean }) {
   const linkError = useSearchParams().get("error") === "link";
   const [email, setEmail] = useState("");
-  const [error, setError] = useState(linkError ? "Ese link venció o ya se usó. Pedí uno nuevo." : "");
+  const [error, setError] = useState(
+    linkError ? "Ese link venció o ya se usó. Pedí uno nuevo." : "",
+  );
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
   return (
     <div className="w-full max-w-[420px] rounded-3xl bg-white p-8">
-      <Link href="/" className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.03em] no-underline">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.03em] no-underline"
+      >
         <LogoMark />
         <Wordmark />
       </Link>
-      <h1 className="mt-8 font-display text-[28px] font-bold tracking-[-0.02em]">Panel de moderación</h1>
+      <h1 className="mt-8 font-display text-[28px] font-bold tracking-[-0.02em]">
+        Panel de moderación
+      </h1>
       {sent ? (
         <p role="status" className="mt-3 text-[15px] leading-[1.6] text-muted">
-          Si <b className="text-ink">{email}</b> es admin, te llegó un link para entrar. Revisá también el spam.
-          {localHint && " En local no se mandan mails: el link aparece en la terminal donde corre npm run dev."}
+          Si <b className="text-ink">{email}</b> es admin, te llegó un link para
+          entrar. Revisá también el spam.
+          {localHint &&
+            " En local no se mandan mails: el link aparece en la terminal donde corre npm run dev."}
         </p>
       ) : (
         <form
@@ -39,13 +48,30 @@ export function LoginForm({ localHint }: { localHint: boolean }) {
         >
           <label className="label">
             Tu email
-            <input type="email" value={email} onChange={(e) => (setEmail(e.target.value), setError(""))} placeholder="vos@mail.com" className="field" autoComplete="email" />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => (setEmail(e.target.value), setError(""))}
+              placeholder="vos@mail.com"
+              className="field"
+              autoComplete="email"
+            />
           </label>
-          {error && <p role="alert" className="m-0 text-sm text-[#991b1b]">{error}</p>}
-          <button type="submit" disabled={pending} className="min-h-[50px] cursor-pointer rounded-full border-0 bg-ink font-semibold text-white disabled:opacity-60">
+          {error && (
+            <p role="alert" className="m-0 text-sm text-[#991b1b]">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={pending}
+            className="min-h-[50px] cursor-pointer rounded-full border-0 bg-ink font-semibold text-white disabled:opacity-60"
+          >
             {pending ? "Mandando…" : "Mandame el link"}
           </button>
-          <p className="m-0 text-[13px] text-muted">Te mandamos un link por mail. No hay contraseña.</p>
+          <p className="m-0 text-[13px] text-muted">
+            Te mandamos un link por mail. No hay contraseña.
+          </p>
         </form>
       )}
     </div>

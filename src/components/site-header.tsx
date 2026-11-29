@@ -23,7 +23,10 @@ export function SiteHeader({ active = null }: { active?: Active }) {
           <LogoMark />
           <Wordmark />
         </Link>
-        <nav aria-label="Principal" className="flex flex-wrap gap-6 text-[15px]">
+        <nav
+          aria-label="Principal"
+          className="flex flex-wrap gap-6 text-[15px]"
+        >
           {nav("/#mapa", "Explorar", "explorar")}
           {nav("/problemas", "Problemas sin resolver", "problemas")}
           {nav("/#api", "API", null)}

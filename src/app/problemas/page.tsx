@@ -9,12 +9,16 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Problemas sin resolver",
-  description: "Lo que tu ciudad necesita y nadie construyó todavía. Votá, proponé y encará un problema.",
+  description:
+    "Lo que tu ciudad necesita y nadie construyó todavía. Votá, proponé y encará un problema.",
   path: "/problemas",
 });
 
 export default async function Page() {
-  const [problems, provinces] = await Promise.all([getProblems(), getProvinces()]);
+  const [problems, provinces] = await Promise.all([
+    getProblems(),
+    getProvinces(),
+  ]);
   return (
     <div className="min-h-screen bg-white text-ink">
       <SiteHeader active="problemas" />
@@ -24,10 +28,15 @@ export default async function Page() {
           Lo que tu ciudad necesita y nadie construyó
         </h1>
         <p className="mt-6 max-w-[58ch] text-[19px] leading-[1.65] text-muted">
-          Los vecinos cuentan un problema de su ciudad que todavía no tiene herramienta. Quien sabe construir elige uno y
-          avisa que lo encara. Cuando hay algo andando, pasa al mapa.
+          Los vecinos cuentan un problema de su ciudad que todavía no tiene
+          herramienta. Quien sabe construir elige uno y avisa que lo encara.
+          Cuando hay algo andando, pasa al mapa.
         </p>
-        {DEMO && <p className="mt-4 text-[13px] text-muted">Modo demo: los problemas y votos son ejemplos.</p>}
+        {DEMO && (
+          <p className="mt-4 text-[13px] text-muted">
+            Modo demo: los problemas y votos son ejemplos.
+          </p>
+        )}
         <Problemas problems={problems} provinces={provinces} />
       </main>
       <SiteFooter />

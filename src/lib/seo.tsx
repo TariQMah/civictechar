@@ -4,13 +4,18 @@ export const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://civictech.ar";
 export const SITE_NAME = "civictech.ar";
 export const HOME_DESCRIPTION =
   "Mapas, alertas, archivos y herramientas hechas por vecinos, organizaciones, universidades y gobiernos de toda la Argentina.";
-export const DATA_LICENSE = "https://creativecommons.org/licenses/by-nc-sa/4.0/";
+export const DATA_LICENSE =
+  "https://creativecommons.org/licenses/by-nc-sa/4.0/";
 
 /**
  * Open Graph base. Next no combina `openGraph` entre layout y página: el de la página reemplaza al del layout.
  * Por eso cada página arma el suyo con `pageMeta`, que repite estos campos.
  */
-const OG_BASE = { type: "website", locale: "es_AR", siteName: SITE_NAME } as const;
+const OG_BASE = {
+  type: "website",
+  locale: "es_AR",
+  siteName: SITE_NAME,
+} as const;
 
 /**
  * Metadata de una página: título, descripción, canonical y Open Graph completo con su URL.
@@ -38,7 +43,11 @@ export function pageMeta({
     openGraph: {
       ...OG_BASE,
       url: path,
-      ...(!ownImage && { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: SITE_NAME }] }),
+      ...(!ownImage && {
+        images: [
+          { url: "/opengraph-image", width: 1200, height: 630, alt: SITE_NAME },
+        ],
+      }),
     },
   };
 }
@@ -51,5 +60,7 @@ export function jsonLd(data: object) {
 }
 
 export function JsonLd({ data }: { data: object }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(data)} />;
+  return (
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(data)} />
+  );
 }

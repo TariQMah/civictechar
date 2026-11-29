@@ -1,7 +1,18 @@
-export function LogoMark({ size = 30, inverted = false }: { size?: number; inverted?: boolean }) {
+export function LogoMark({
+  size = 30,
+  inverted = false,
+}: {
+  size?: number;
+  inverted?: boolean;
+}) {
   return (
     <svg width={size} height={size} viewBox="0 0 30 30" aria-hidden="true">
-      <rect width="30" height="30" rx="9" fill={inverted ? "#ffffff" : "#111827"} />
+      <rect
+        width="30"
+        height="30"
+        rx="9"
+        fill={inverted ? "#ffffff" : "#111827"}
+      />
       <path
         d="M9 21c2-6 4-10 6-12 2 2 4 6 6 12"
         fill="none"

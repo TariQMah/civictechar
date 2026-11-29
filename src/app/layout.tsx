@@ -5,8 +5,16 @@ import { HOME_DESCRIPTION, SITE, rootOpenGraph } from "@/lib/seo";
 import "./globals.css";
 
 // Fuentes alojadas en el sitio: no hay pedidos a Google Fonts (mejor para la privacidad).
-const inter = localFont({ src: "./fonts/inter-latin-wght-normal.woff2", variable: "--font-inter", weight: "100 900" });
-const grotesk = localFont({ src: "./fonts/space-grotesk-latin-wght-normal.woff2", variable: "--font-grotesk", weight: "300 700" });
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+});
+const grotesk = localFont({
+  src: "./fonts/space-grotesk-latin-wght-normal.woff2",
+  variable: "--font-grotesk",
+  weight: "300 700",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -21,7 +29,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" className={`${inter.variable} ${grotesk.variable} antialiased`}>
+    <html
+      lang="es-AR"
+      className={`${inter.variable} ${grotesk.variable} antialiased`}
+    >
       <body className="min-h-screen">
         {children}
         <CookieConsent />

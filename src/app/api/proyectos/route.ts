@@ -6,8 +6,12 @@ import { getProjects, getProvinces } from "@/lib/data";
  */
 export async function GET(request: Request) {
   const prov = new URL(request.url).searchParams.get("provincia");
-  const [projects, provinces] = await Promise.all([getProjects(), getProvinces()]);
-  const name = (id: string | null) => (id ? provinces.find((p) => p.id === id)?.name ?? id : null);
+  const [projects, provinces] = await Promise.all([
+    getProjects(),
+    getProvinces(),
+  ]);
+  const name = (id: string | null) =>
+    id ? (provinces.find((p) => p.id === id)?.name ?? id) : null;
   const rows = projects
     .filter((p) => !prov || p.province_id === prov)
     .map((p) => ({

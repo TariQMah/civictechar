@@ -8,5 +8,7 @@ export async function GET(request: Request) {
   const t = url.searchParams.get("token") ?? "";
   if (DEMO) return NextResponse.redirect(new URL("/admin", url.origin));
   const ok = t.length > 20 && (await verifyLogin(t));
-  return NextResponse.redirect(new URL(ok ? "/admin" : "/admin/login?error=link", url.origin));
+  return NextResponse.redirect(
+    new URL(ok ? "/admin" : "/admin/login?error=link", url.origin),
+  );
 }

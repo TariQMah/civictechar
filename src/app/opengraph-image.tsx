@@ -1,7 +1,8 @@
 import { getProjects } from "@/lib/data";
 import { OG_SIZE, countByProvince, ogImage } from "@/lib/og";
 
-export const alt = "civictech.ar: mapa de la tecnología cívica argentina, provincia por provincia";
+export const alt =
+  "civictech.ar: mapa de la tecnología cívica argentina, provincia por provincia";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

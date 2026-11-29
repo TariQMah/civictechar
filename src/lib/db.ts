@@ -20,8 +20,18 @@ export function db() {
       onnotice: () => {},
       // Fechas como texto ISO: se serializan sin vueltas hacia el cliente y la caché.
       types: {
-        date: { to: 1082, from: [1082], serialize: (x: string) => x, parse: (x: string) => x },
-        timestamptz: { to: 1184, from: [1184, 1114], serialize: (x: string) => x, parse: (x: string) => new Date(x).toISOString() },
+        date: {
+          to: 1082,
+          from: [1082],
+          serialize: (x: string) => x,
+          parse: (x: string) => x,
+        },
+        timestamptz: {
+          to: 1184,
+          from: [1184, 1114],
+          serialize: (x: string) => x,
+          parse: (x: string) => new Date(x).toISOString(),
+        },
       },
     });
   }

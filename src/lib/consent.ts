@@ -46,7 +46,10 @@ function clearAnalyticsCookies() {
 export function saveChoice(v: Choice) {
   const prev = read();
   try {
-    localStorage.setItem(KEY, JSON.stringify({ v, at: Date.now() } satisfies Stored));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ v, at: Date.now() } satisfies Stored),
+    );
   } catch {
     // Navegador sin storage: la elección dura lo que dura la pestaña.
   }

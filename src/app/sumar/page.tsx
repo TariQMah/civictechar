@@ -7,7 +7,8 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Sumá un proyecto",
-  description: "¿Hiciste algo para tu ciudad? Sumalo al mapa de la tecnología cívica argentina.",
+  description:
+    "¿Hiciste algo para tu ciudad? Sumalo al mapa de la tecnología cívica argentina.",
   path: "/sumar",
 });
 

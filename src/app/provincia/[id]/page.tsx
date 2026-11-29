@@ -12,9 +12,14 @@ export async function generateStaticParams() {
   return provinces.map((p) => ({ id: p.id }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/provincia/[id]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/provincia/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const [provinces, projects] = await Promise.all([getProvinces(), getProjects()]);
+  const [provinces, projects] = await Promise.all([
+    getProvinces(),
+    getProjects(),
+  ]);
   const prov = provinces.find((p) => p.id === id);
   if (!prov) return {};
   const n = projects.filter((p) => p.province_id === id).length;
@@ -24,7 +29,12 @@ export async function generateMetadata({ params }: PageProps<"/provincia/[id]">)
       ? `${n} ${n === 1 ? "proyecto" : "proyectos"} de tecnología cívica en ${prov.name}: mapas, alertas y herramientas hechas por vecinos, organizaciones y gobiernos.`
       : `Todavía no hay proyectos de tecnología cívica de ${prov.name} en el mapa. Sumá el primero.`;
   return {
-    ...pageMeta({ title, description, path: `/provincia/${id}`, ownImage: true }),
+    ...pageMeta({
+      title,
+      description,
+      path: `/provincia/${id}`,
+      ownImage: true,
+    }),
     // Sin proyectos la página es casi vacía: no se indexa hasta que se publique el primero (sale sola del noindex).
     ...(n === 0 && { robots: { index: false, follow: true } }),
   };
@@ -32,7 +42,10 @@ export async function generateMetadata({ params }: PageProps<"/provincia/[id]">)
 
 export default async function Page({ params }: PageProps<"/provincia/[id]">) {
   const { id } = await params;
-  const [provinces, projects] = await Promise.all([getProvinces(), getProjects()]);
+  const [provinces, projects] = await Promise.all([
+    getProvinces(),
+    getProjects(),
+  ]);
   const prov = provinces.find((p) => p.id === id);
   if (!prov) notFound();
   const url = `${SITE}/provincia/${id}`;
@@ -46,8 +59,18 @@ export default async function Page({ params }: PageProps<"/provincia/[id]">) {
             {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "civictech.ar", item: SITE },
-                { "@type": "ListItem", position: 2, name: prov.name, item: url },
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "civictech.ar",
+                  item: SITE,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: prov.name,
+                  item: url,
+                },
               ],
             },
             {
@@ -57,7 +80,11 @@ export default async function Page({ params }: PageProps<"/provincia/[id]">) {
               name: `Tecnología cívica en ${prov.name}`,
               inLanguage: "es-AR",
               isPartOf: { "@id": `${SITE}/#web` },
-              about: { "@type": "AdministrativeArea", name: prov.name, containedInPlace: { "@type": "Country", name: "Argentina" } },
+              about: {
+                "@type": "AdministrativeArea",
+                name: prov.name,
+                containedInPlace: { "@type": "Country", name: "Argentina" },
+              },
               mainEntity: {
                 "@type": "ItemList",
                 numberOfItems: here.length,

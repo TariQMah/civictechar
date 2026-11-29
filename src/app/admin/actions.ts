@@ -10,7 +10,8 @@ import { EMAIL_RE, type Estado, type Tipo } from "@/lib/types";
 type Result = { ok: true; notified?: boolean } | { ok: false; error: string };
 
 export async function sendMagicLink(email: string): Promise<Result> {
-  if (!EMAIL_RE.test(email.trim())) return { ok: false, error: "Revisá el email." };
+  if (!EMAIL_RE.test(email.trim()))
+    return { ok: false, error: "Revisá el email." };
   if (DEMO) return { ok: true };
   try {
     await requestLogin(email);
@@ -40,7 +41,13 @@ export type ProjectEdit = {
   checked: boolean;
 };
 
-export type ProblemEdit = { title: string; description: string; province_id: string; city: string; tema: string };
+export type ProblemEdit = {
+  title: string;
+  description: string;
+  province_id: string;
+  city: string;
+  tema: string;
+};
 
 const nn = (v: string) => (v.trim() ? v.trim() : null);
 
@@ -55,10 +62,12 @@ export async function decide(
   edits: ProjectEdit | ProblemEdit | null,
   note?: string,
 ): Promise<Result> {
-  if (action === "rechazado" && !note?.trim()) return { ok: false, error: "Elegí o escribí un motivo." };
+  if (action === "rechazado" && !note?.trim())
+    return { ok: false, error: "Elegí o escribí un motivo." };
   if (DEMO) return { ok: true };
   const admin = await currentAdmin();
-  if (!admin) return { ok: false, error: "Se cerró tu sesión. Volvé a entrar." };
+  if (!admin)
+    return { ok: false, error: "Se cerró tu sesión. Volvé a entrar." };
 
   try {
     await db().begin(async (tx) => {
@@ -109,9 +118,13 @@ export async function decide(
       left join provinces pr on pr.id = p.province_id
       where s.project_id = ${id}::uuid and s.notified_at is null`;
     if (row) {
-      const m = action === "publicado" ? mails.published(row.name, row.project, row.place) : mails.rejected(row.name, row.project, note!);
+      const m =
+        action === "publicado"
+          ? mails.published(row.name, row.project, row.place)
+          : mails.rejected(row.name, row.project, note!);
       notified = await sendEmail(row.email, m.subject, m.text);
-      if (notified) await db()`update project_submissions set notified_at = now() where project_id = ${id}::uuid`;
+      if (notified)
+        await db()`update project_submissions set notified_at = now() where project_id = ${id}::uuid`;
     }
   }
   return { ok: true, notified };
