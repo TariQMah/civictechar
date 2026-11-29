@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getProjects, getProvinces } from "@/lib/data";
+import { PROBLEMAS_ABIERTO } from "@/lib/flags";
 import { lp } from "@/lib/i18n";
 import { SITE } from "@/lib/seo";
 
@@ -24,7 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     ...both("/", { changeFrequency: "daily", priority: 1 }),
-    ...both("/problemas", { changeFrequency: "daily", priority: 0.8 }),
+    ...(PROBLEMAS_ABIERTO
+      ? both("/problemas", { changeFrequency: "daily", priority: 0.8 })
+      : []),
     ...both("/proyecto-del-mes", { changeFrequency: "monthly", priority: 0.6 }),
     ...both("/sumar", { changeFrequency: "monthly", priority: 0.6 }),
     ...both("/legales", { changeFrequency: "yearly", priority: 0.2 }),

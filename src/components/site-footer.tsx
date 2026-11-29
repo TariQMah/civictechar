@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { PROBLEMAS_ABIERTO } from "@/lib/flags";
 import { PROVINCE_SHAPES } from "@/lib/geo";
 import { type Lang, i18n } from "@/lib/i18n";
 import { LogoMark } from "./brand";
 import { ReopenConsentButton } from "./cookie-consent";
 import { FooterWordmark } from "./footer-wordmark";
 import { LangSwitch } from "./lang-switch";
+import { SoonTag } from "./site-header";
 
 const PROVINCES = [...PROVINCE_SHAPES].sort((a, b) =>
   a.name.localeCompare(b.name, "es"),
@@ -52,8 +54,12 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <Link href={href("/#que-es")} className="no-underline">
             {f.whatGoesIn}
           </Link>
-          <Link href={href("/problemas")} className="no-underline">
+          <Link
+            href={href("/problemas")}
+            className="inline-flex items-center gap-1.5 no-underline"
+          >
             {f.problems}
+            {!PROBLEMAS_ABIERTO && <SoonTag label={t.header.soon} />}
           </Link>
           <Link href={href("/proyecto-del-mes")} className="no-underline">
             {f.archive}

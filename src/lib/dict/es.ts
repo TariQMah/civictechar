@@ -55,6 +55,7 @@ export const es = {
     explore: "Explorar",
     problems: "Problemas sin resolver",
     api: "API",
+    soon: "Pronto",
     theme: "Cambiar entre modo claro y oscuro",
   },
 
@@ -300,6 +301,9 @@ export const es = {
     intro:
       "Los vecinos cuentan un problema de su ciudad que todavía no tiene herramienta. Quien sabe construir elige uno y avisa que lo encara. Cuando hay algo andando, pasa al mapa.",
     demo: "Modo demo: los problemas y votos son ejemplos.",
+    soonBadge: "Próximamente",
+    soonText:
+      "Estamos preparando esta sección. Anotate al newsletter y te avisamos cuando abra.",
     count: (n: number) => (n === 1 ? "1 problema" : `${n} problemas`),
     inCountry: " en todo el país",
     inPlace: (p: string) => ` en ${p}`,

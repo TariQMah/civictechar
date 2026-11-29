@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PROBLEMAS_ABIERTO } from "@/lib/flags";
 import { type Lang, i18n } from "@/lib/i18n";
 import { LogoMark, Wordmark } from "./brand";
 import { LangSwitch } from "./lang-switch";
@@ -14,13 +15,14 @@ export function SiteHeader({
   active?: Active;
 }) {
   const { t, href } = i18n(lang);
-  const nav = (path: string, label: string, key: Active) => (
+  const nav = (path: string, label: string, key: Active, soon = false) => (
     <Link
       href={href(path)}
       aria-current={key && active === key ? "page" : undefined}
-      className={`no-underline ${key && active === key ? "font-semibold text-ink" : "text-muted"}`}
+      className={`inline-flex items-center gap-1.5 no-underline ${key && active === key ? "font-semibold text-ink" : "text-muted"}`}
     >
       {label}
+      {soon && <SoonTag label={t.header.soon} />}
     </Link>
   );
   return (
@@ -39,7 +41,12 @@ export function SiteHeader({
           className="order-last flex w-full items-center gap-5 overflow-x-auto text-sm whitespace-nowrap md:order-none md:w-auto md:gap-6 md:text-[15px]"
         >
           {nav("/#mapa", t.header.explore, "explorar")}
-          {nav("/problemas", t.header.problems, "problemas")}
+          {nav(
+            "/problemas",
+            t.header.problems,
+            "problemas",
+            !PROBLEMAS_ABIERTO,
+          )}
           {nav("/#api", t.header.api, null)}
         </nav>
         <div className="flex items-center gap-3 md:gap-6">
@@ -57,5 +64,14 @@ export function SiteHeader({
         </div>
       </div>
     </header>
+  );
+}
+
+/** Etiqueta "Pronto" para las secciones que todavía no abrieron. */
+export function SoonTag({ label }: { label: string }) {
+  return (
+    <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold tracking-[0.02em] text-muted uppercase">
+      {label}
+    </span>
   );
 }

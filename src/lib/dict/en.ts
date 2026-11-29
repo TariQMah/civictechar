@@ -54,6 +54,7 @@ export const en: Dict = {
     explore: "Explore",
     problems: "Unsolved problems",
     api: "API",
+    soon: "Soon",
     theme: "Switch between light and dark mode",
   },
 
@@ -299,6 +300,9 @@ export const en: Dict = {
     intro:
       "Neighbors share a problem in their city that doesn't have a tool yet. Someone who can build picks one and says they're on it. Once something is up and running, it goes on the map.",
     demo: "Demo mode: problems and votes are examples.",
+    soonBadge: "Coming soon",
+    soonText:
+      "We're getting this section ready. Join the newsletter and we'll let you know when it opens.",
     count: (n: number) => (n === 1 ? "1 problem" : `${n} problems`),
     inCountry: " across the country",
     inPlace: (p: string) => ` in ${p}`,
