@@ -25,7 +25,7 @@ export function SiteHeader({
   );
   return (
     <header className="border-b border-line-soft">
-      <div className="mx-auto flex max-w-310 flex-wrap items-center gap-8 px-8 py-5.5">
+      <div className="mx-auto flex max-w-310 flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:gap-x-8 sm:px-8 sm:py-5.5">
         <Link
           href={href("/")}
           className="mr-auto flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.03em] no-underline"
@@ -33,24 +33,28 @@ export function SiteHeader({
           <LogoMark live />
           <Wordmark />
         </Link>
+        {/* En el celular los links bajan a una segunda fila; idioma, tema y "Sumá" quedan arriba. */}
         <nav
           aria-label={t.header.navLabel}
-          className="flex flex-wrap items-center gap-6 text-[15px]"
+          className="order-last flex w-full items-center gap-5 overflow-x-auto text-sm whitespace-nowrap md:order-none md:w-auto md:gap-6 md:text-[15px]"
         >
           {nav("/#mapa", t.header.explore, "explorar")}
           {nav("/problemas", t.header.problems, "problemas")}
           {nav("/#api", t.header.api, null)}
+        </nav>
+        <div className="flex items-center gap-3 md:gap-6">
           <LangSwitch className="rounded-full border border-line px-2.5 py-1 text-[13px] font-semibold text-muted" />
           <ThemeToggle label={t.header.theme} />
-        </nav>
-        {active !== "sumar" && (
-          <Link
-            href={href("/sumar")}
-            className="rounded-full bg-ink px-4.5 py-3 text-[15px] font-semibold text-on-ink no-underline hover:text-on-ink"
-          >
-            {t.common.sumarCta}
-          </Link>
-        )}
+          {active !== "sumar" && (
+            <Link
+              href={href("/sumar")}
+              className="rounded-full bg-ink px-3.5 py-2.5 text-sm font-semibold text-on-ink no-underline hover:text-on-ink md:px-4.5 md:py-3 md:text-[15px]"
+            >
+              <span className="sm:hidden">{t.common.sumarShort}</span>
+              <span className="hidden sm:inline">{t.common.sumarCta}</span>
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );

@@ -194,6 +194,15 @@
     scroll-margin-top: 32px;
   }
 
+  /* En el celular las tablas de Legales se deslizan de costado en vez de ensanchar la página. */
+  @media (max-width: 640px) {
+    .lg-tbl {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+  }
+
   .lg-tbl {
     width: 100%;
     border-collapse: collapse;

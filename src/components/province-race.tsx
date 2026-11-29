@@ -176,7 +176,7 @@ export function ProvinceRace({ rows, gaps }: { rows: RaceRow[]; gaps: Gap[] }) {
           </div>
         </div>
 
-        <aside className="rounded-4xl bg-ink p-10 text-on-ink lg:sticky lg:top-6">
+        <aside className="rounded-4xl bg-ink p-6 text-on-ink sm:p-10 lg:sticky lg:top-6">
           <p className="mb-3.5 inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.04em] text-on-ink-muted uppercase">
             <span className="gap-dot size-2 rounded-full bg-accent" />
             {r.gapKicker}
@@ -208,7 +208,7 @@ export function ProvinceRace({ rows, gaps }: { rows: RaceRow[]; gaps: Gap[] }) {
                 {gaps.map((g) => (
                   <li
                     key={g.id}
-                    className="flex items-center gap-4 rounded-[20px] border border-dashed border-[rgba(127,140,160,0.45)] p-3.5"
+                    className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] border border-dashed border-[rgba(127,140,160,0.45)] p-3.5"
                   >
                     <svg
                       width="56"
@@ -224,7 +224,7 @@ export function ProvinceRace({ rows, gaps }: { rows: RaceRow[]; gaps: Gap[] }) {
                         strokeWidth={g.stroke}
                       />
                     </svg>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-[8rem] flex-1">
                       <p className="font-display text-xl font-bold">{g.name}</p>
                       <p className="mt-0.5 text-[13px] text-on-ink-muted">
                         {r.gapZero}

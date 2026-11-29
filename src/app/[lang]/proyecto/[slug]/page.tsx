@@ -208,7 +208,9 @@ export default async function Page({
               >
                 {tipoLabel(lang, p.tipo)}
               </span>
-              <span className="text-sm text-muted">{where}</span>
+              <span className="text-sm text-muted">
+                {p.is_national && !p.province_id ? pj.wholeCountry : where}
+              </span>
             </div>
             <h1 className="mt-5 max-w-[18ch] font-display text-[clamp(40px,6vw,60px)] leading-[0.98] font-bold tracking-[-0.04em]">
               {p.name}

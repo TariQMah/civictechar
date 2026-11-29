@@ -30,6 +30,7 @@ export const en: Dict = {
     project: ["project", "projects"],
     problem: ["problem", "problems"],
     sumarCta: "Add a project",
+    sumarShort: "Add",
     sumarCtaArrow: "Add a project →",
     visit: "Visit",
     visitNamed: (name: string) => `Visit ${name}`,

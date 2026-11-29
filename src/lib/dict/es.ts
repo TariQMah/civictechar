@@ -31,6 +31,7 @@ export const es = {
     project: ["proyecto", "proyectos"] as [string, string],
     problem: ["problema", "problemas"] as [string, string],
     sumarCta: "Sumá un proyecto",
+    sumarShort: "Sumar",
     sumarCtaArrow: "Sumá un proyecto →",
     visit: "Visitar",
     visitNamed: (name: string) => `Visitar ${name}`,

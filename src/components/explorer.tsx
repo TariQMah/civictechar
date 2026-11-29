@@ -478,7 +478,7 @@ export function Explorer({
         </div>
       )}
 
-      <div className="mt-14 flex flex-col items-start gap-18 min-[900px]:flex-row">
+      <div className="mt-14 flex flex-col items-stretch gap-18 min-[900px]:flex-row min-[900px]:items-start">
         <div className="box-border w-full flex-none rounded-[28px] bg-soft px-5 pt-5 pb-4 min-[900px]:sticky min-[900px]:top-4 min-[900px]:w-115">
           <div className="flex min-h-9 items-center justify-between gap-3 px-1.5">
             <span className="font-display text-[17px] font-bold">

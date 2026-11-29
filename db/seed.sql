@@ -114,3 +114,38 @@ insert into projects (slug, name, province_id, place, is_national, tema, review)
   ('mapa-de-transparencia-del-estado', 'Mapa de Transparencia del Estado', null, 'Alcance nacional', true, 'Transparencia', 'publicado'),
   ('dinero-y-politica', 'Dinero y Política', null, 'Alcance nacional', true, 'Financiamiento político', 'publicado'),
   ('edia', 'EDIA', null, 'Alcance nacional', true, 'Inteligencia artificial', 'publicado');
+
+-- Completa los proyectos nacionales que venían sin tipo, descripción ni link.
+update projects set description = 'Portal argentino de iNaturalist: subís una foto de una planta, animal u hongo y la comunidad ayuda a identificarlo. Los registros quedan como datos abiertos de biodiversidad.', tipo = 'Ciencia ciudadana', url = 'https://www.argentinat.org', maker = 'Fundación Vida Silvestre Argentina' where slug = 'argentinat';
+update projects set description = 'Cargás las aves que ves, desde la web o la app, y se suman a la base abierta más completa sobre dónde y cuándo aparece cada especie en el país.', tipo = 'Ciencia ciudadana', url = 'https://ebird.org/argentina', maker = 'Aves Argentinas y Laboratorio de Ornitología de Cornell' where slug = 'ebird-argentina';
+update projects set description = 'App para reportar vinchucas con fotos y ubicación. Ayuda a mapear dónde está cada especie y orienta a quien la encuentra sobre qué hacer.', tipo = 'Ciencia ciudadana', url = 'https://geovin.com.ar', maker = 'CEPAVE (CONICET-UNLP)' where slug = 'geovin';
+update projects set description = 'App para fotografiar y reportar mosquitos, como el Aedes aegypti, y armar entre todos el mapa de su distribución en el país.', tipo = 'Ciencia ciudadana', url = 'https://cazamosquitos.com.ar', maker = 'ILPLA (CONICET-UNLP)' where slug = 'caza-mosquitos';
+update projects set description = 'Proyecto de ciencia ciudadana en el que vecinos registran las crecidas de ríos y arroyos para entender mejor las inundaciones.', tipo = 'Ciencia ciudadana' where slug = 'cazadores-de-crecidas';
+update projects set description = 'Plataforma de semillas abiertas: productores, campesinos y científicos mejoran e intercambian variedades con licencias libres, sin patentes.', tipo = 'ONG', url = 'https://www.bioleft.org', maker = 'Fundación CENIT y comunidad Bioleft' where slug = 'bioleft';
+update projects set description = 'Iniciativa académica y de tecnología cívica que monitorea con algoritmos la información pública de los tres poderes del Estado.', tipo = 'Universidad', url = 'https://mapatransparencia-production.up.railway.app' where slug = 'mapa-de-transparencia-del-estado';
+update projects set description = 'Proyecto sobre el financiamiento de la política en la Argentina: quién aporta a los partidos y a las campañas.' where slug = 'dinero-y-politica';
+update projects set description = 'Herramientas para que personas sin formación técnica exploren sesgos y estereotipos en modelos de lenguaje en español.', tipo = 'Universidad', url = 'https://huggingface.co/spaces/vialibre/edia', maker = 'Fundación Vía Libre y FAMAF (UNC)' where slug = 'edia';
+
+-- Primeros problemas, tomados de reclamos publicados en la prensa local (2026).
+insert into problems (title, description, province_id, city, tema, review, published_at)
+select * from (values
+  ('Saber cuándo pasa el colectivo en Plottier',
+   'Las frecuencias no se cumplen y no hay una app confiable para consultar horarios y recorridos. Los usuarios piden una herramienta con información actualizada.',
+   'neuquen', 'Plottier', 'Transporte', 'publicado'::review_state, now()),
+  ('Horarios reales del colectivo entre El Rodeo y la Capital',
+   'Los horarios son irregulares y hay pocas frecuencias. Quienes viajan por trabajo o por salud no pueden organizarse.',
+   'catamarca', 'El Rodeo', 'Transporte', 'publicado'::review_state, now() - interval '1 hour'),
+  ('Qué colectivos funcionan el fin de semana en Calingasta',
+   'Los fines de semana no hay servicio y hay quienes caminan kilómetros para llegar al trabajo. Falta información clara sobre qué opciones existen.',
+   'san-juan', 'Calingasta', 'Transporte', 'publicado'::review_state, now() - interval '2 hours'),
+  ('Farmacias de turno que estén abiertas de verdad',
+   'Vecinos llegan a la farmacia que figura de turno y la encuentran cerrada. Un listado confirmado y en mapa, con forma de reportar si no atiende.',
+   'cordoba', 'San Francisco', 'Salud', 'publicado'::review_state, now() - interval '3 hours'),
+  ('Horarios del interurbano a Los Nogales y Timbó Viejo',
+   'Redujeron horarios del interurbano y los vecinos se enteran en la parada. Que los cambios se publiquen y se puedan consultar desde el celular.',
+   'tucuman', 'Los Nogales', 'Transporte', 'publicado'::review_state, now() - interval '4 hours'),
+  ('A quién reclamar por el colectivo en Oberá',
+   'No hay oficina ni un canal claro para reclamar a la empresa, y los horarios no se coordinan con el sistema metropolitano. Un lugar para reportar y seguir los reclamos.',
+   'misiones', 'Oberá', 'Transporte', 'publicado'::review_state, now() - interval '5 hours')
+) as v(title, description, province_id, city, tema, review, published_at)
+where not exists (select 1 from problems) and exists (select 1 from provinces);

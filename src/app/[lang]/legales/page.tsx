@@ -50,7 +50,7 @@ export default async function Page({ params }: PageProps<"/[lang]/legales">) {
           </p>
         )}
 
-        <div className="legal mt-20 flex flex-col items-start gap-24 min-[900px]:flex-row">
+        <div className="legal mt-20 flex flex-col items-stretch gap-24 min-[900px]:flex-row min-[900px]:items-start">
           <nav
             aria-label={l.onThisPage}
             className="flex w-full flex-none flex-col gap-1 text-[15px] min-[900px]:sticky min-[900px]:top-8 min-[900px]:w-55"

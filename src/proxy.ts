@@ -5,7 +5,42 @@ import { type NextRequest, NextResponse } from "next/server";
  * 2. Idiomas: las páginas viven en app/[lang]. El español va sin prefijo, así que /sumar se reescribe a /es/sumar
  *    (la URL que ve la persona no cambia). /en/... pasa tal cual, y /es/... redirige a la versión sin prefijo
  *    para que no haya dos URLs con el mismo contenido.
+ * 3. /provincia/<id> con una provincia que no existe va a la página de "no encontrado", con 404 de verdad
+ *    (con cacheComponents la página no puede devolver 404 una vez que empezó a mandar el HTML).
  */
+const PROVINCES = new Set([
+  "entre-rios",
+  "salta",
+  "jujuy",
+  "formosa",
+  "misiones",
+  "chaco",
+  "corrientes",
+  "catamarca",
+  "la-rioja",
+  "san-juan",
+  "mendoza",
+  "neuquen",
+  "chubut",
+  "rio-negro",
+  "santa-cruz",
+  "tierra-del-fuego",
+  "buenos-aires",
+  "caba",
+  "santa-fe",
+  "tucuman",
+  "santiago-del-estero",
+  "san-luis",
+  "la-pampa",
+  "cordoba",
+]);
+
+/** /provincia/narnia → la ruta comodín de [lang], que responde 404. */
+function unknownProvince(path: string) {
+  const m = path.match(/^\/provincia\/([^/]+)\/?$/);
+  return m !== null && !PROVINCES.has(decodeURIComponent(m[1]));
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -18,8 +53,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname === "/en" || pathname.startsWith("/en/"))
+  if (pathname === "/en" || pathname.startsWith("/en/")) {
+    if (unknownProvince(pathname.slice(3))) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/en/no-encontrado";
+      return NextResponse.rewrite(url);
+    }
     return NextResponse.next();
+  }
 
   // Las imágenes para compartir de /es/... son las que pone Next en og:image: no se redirigen
   // (WhatsApp y otros no siguen redirecciones al leer la imagen).
@@ -33,7 +74,9 @@ export function proxy(request: NextRequest) {
   }
 
   const url = request.nextUrl.clone();
-  url.pathname = `/es${pathname === "/" ? "" : pathname}`;
+  url.pathname = unknownProvince(pathname)
+    ? "/es/no-encontrado"
+    : `/es${pathname === "/" ? "" : pathname}`;
   return NextResponse.rewrite(url);
 }
 
