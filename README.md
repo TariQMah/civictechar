@@ -30,7 +30,7 @@ cp .env.example .env.local
 ## Producción (Vercel + Neon)
 
 1. Creá la base en Neon y corré `DATABASE_URL=… npm run db:setup` y `npm run admin:add` apuntando a ella.
-2. En Vercel cargá `DATABASE_URL` (la pooled), `NEXT_PUBLIC_SITE_URL`, `BREVO_API_KEY`, `EMAIL_FROM` y `CRON_SECRET`.
+2. En Vercel cargá `DATABASE_URL` (la pooled), `NEXT_PUBLIC_SITE_URL`, `BREVO_API_KEY`, `EMAIL_FROM`, `CRON_SECRET`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`.
 3. En Brevo verificá el dominio `civictech.ar` (Senders, Domains & Dedicated IPs → Domains) para poder mandar desde `hola@civictech.ar`.
 4. El cron de `vercel.json` corre el robot de links los lunes a la mañana.
 
@@ -41,7 +41,7 @@ cp .env.example .env.local
 | `/`                     | Home: proyecto del mes, newsletter, mapa 3D con filtros, API                            |
 | `/provincia/[id]`       | La home con la provincia elegida, con título y descripción propios para Google          |
 | `/sumar`                | Formulario para sumar un proyecto (queda pendiente de moderación)                       |
-| `/problemas`            | Problemas sin resolver: votar, "Yo lo encaro", contar uno nuevo                         |
+| `/problemas`            | Problemas sin resolver. Por ahora "Próximamente" (ver `src/lib/flags.ts`)               |
 | `/proyecto-del-mes`     | Archivo con todos los proyectos del mes, del más nuevo al más viejo                     |
 | `/legales`              | Privacidad, cookies y términos                                                          |
 | `/admin`                | Panel de moderación (login por link mágico, solo admins)                                |
@@ -76,9 +76,17 @@ La migración `0003_posts.sql` crea la tabla de posts de la barra "Lo que se dic
 
 ## Antes de publicar
 
-- [ ] Completar los datos marcados en amarillo en `/legales` y hacerlo revisar por un abogado.
+- [x] Completar el responsable (nombre y ciudad) en `/legales`.
+- [ ] Hacer revisar `/legales` por un abogado.
 - [ ] Registrar la base de datos ante la AAIP.
-- [ ] Configurar Brevo (dominio verificado) y Turnstile (anti-spam).
-- [ ] Completar los 9 proyectos nacionales que vienen sin descripción (ArgentiNat, eBird, etc.).
-- [ ] Revisar los proyectos "Sin revisar".
+- [ ] Activar Turnstile (anti-spam): cargar `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` en Vercel y volver a hacer el deploy (la clave pública se mete en el build). Hoy los formularios de sumar y del newsletter andan sin anti-spam.
+- [ ] Probar los mails de Brevo en producción: sumar un proyecto de prueba, publicarlo desde `/admin` y ver que llegue el aviso; anotarse al newsletter y ver que llegue el mail; pedir el link de acceso al panel.
+- [x] Completar los 9 proyectos nacionales que venían sin descripción (migración `0004_nacionales.sql`).
+- [ ] Revisar los proyectos "Sin revisar" (62 de 77 a fines de noviembre de 2026) y sumar los links que faltan (52 sin link).
+- [ ] Cargar al menos 4 posts en `/admin/posts` para que aparezca la barra de #civictech en la home.
+- [x] `robots.txt`, `sitemap.xml`, `llms.txt` y `security.txt` publicados.
+
+## Después del lanzamiento
+
+- [ ] Abrir Problemas sin resolver: poner `PROBLEMAS_ABIERTO` en `true` en `src/lib/flags.ts` y volver a sumar la página a `public/llms.txt`. Los 6 problemas iniciales ya están en la base (migración `0005_problemas_iniciales.sql`).
 - [ ] Antes del 1/11/2027: renovar la fecha `Expires` de `public/.well-known/security.txt` (vence cada año).
