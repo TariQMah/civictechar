@@ -81,3 +81,4 @@ La migración `0003_posts.sql` crea la tabla de posts de la barra "Lo que se dic
 - [ ] Configurar Brevo (dominio verificado) y Turnstile (anti-spam).
 - [ ] Completar los 9 proyectos nacionales que vienen sin descripción (ArgentiNat, eBird, etc.).
 - [ ] Revisar los proyectos "Sin revisar".
+- [ ] Antes del 1/11/2027: renovar la fecha `Expires` de `public/.well-known/security.txt` (vence cada año).
