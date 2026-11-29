@@ -52,7 +52,7 @@ export default function Page(props: PageProps<"/newsletter/baja">) {
   return (
     <div className="min-h-screen bg-white text-ink">
       <SiteHeader />
-      <main className="mx-auto max-w-[720px] px-8 pt-[110px] pb-[140px]">
+      <main className="mx-auto max-w-180 px-8 pt-27.5 pb-35">
         <Suspense fallback={<p className="text-muted">Procesando…</p>}>
           <Unsubscribe
             searchParams={props.searchParams as Promise<{ token?: string }>}
@@ -60,7 +60,7 @@ export default function Page(props: PageProps<"/newsletter/baja">) {
         </Suspense>
         <Link
           href="/"
-          className="mt-10 inline-flex rounded-full bg-ink px-6 py-[15px] font-semibold text-white no-underline hover:text-white"
+          className="mt-10 inline-flex rounded-full bg-ink px-6 py-3.75 font-semibold text-white no-underline hover:text-white"
         >
           Volver al mapa
         </Link>

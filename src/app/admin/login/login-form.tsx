@@ -15,7 +15,7 @@ export function LoginForm({ localHint }: { localHint: boolean }) {
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
   return (
-    <div className="w-full max-w-[420px] rounded-3xl bg-white p-8">
+    <div className="w-full max-w-105 rounded-3xl bg-white p-8">
       <Link
         href="/"
         className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.03em] no-underline"
@@ -65,7 +65,7 @@ export function LoginForm({ localHint }: { localHint: boolean }) {
           <button
             type="submit"
             disabled={pending}
-            className="min-h-[50px] cursor-pointer rounded-full border-0 bg-ink font-semibold text-white disabled:opacity-60"
+            className="min-h-12.5 cursor-pointer rounded-full border-0 bg-ink font-semibold text-white disabled:opacity-60"
           >
             {pending ? "Mandando…" : "Mandame el link"}
           </button>

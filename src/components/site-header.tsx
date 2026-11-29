@@ -15,7 +15,7 @@ export function SiteHeader({ active = null }: { active?: Active }) {
   );
   return (
     <header className="border-b border-line-soft">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-8 px-8 py-[22px]">
+      <div className="mx-auto flex max-w-310 flex-wrap items-center gap-8 px-8 py-5.5">
         <Link
           href="/"
           className="mr-auto flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.03em] no-underline"
@@ -34,7 +34,7 @@ export function SiteHeader({ active = null }: { active?: Active }) {
         {active !== "sumar" && (
           <Link
             href="/sumar"
-            className="rounded-full bg-ink px-[18px] py-3 text-[15px] font-semibold text-white no-underline hover:text-white"
+            className="rounded-full bg-ink px-4.5 py-3 text-[15px] font-semibold text-white no-underline hover:text-white"
           >
             Sumá un proyecto
           </Link>

@@ -67,9 +67,9 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
         {featured && (
           <section
             aria-label="Proyecto del mes"
-            className="mx-auto max-w-[1240px] px-8 pb-[88px]"
+            className="mx-auto max-w-310 px-8 pb-22"
           >
-            <div className="flex flex-wrap items-center justify-between gap-x-16 gap-y-10 rounded-[32px] bg-soft px-[clamp(24px,4vw,56px)] py-12">
+            <div className="flex flex-wrap items-center justify-between gap-x-16 gap-y-10 rounded-4xl bg-soft px-[clamp(24px,4vw,56px)] py-12">
               <div className="min-w-0 flex-[1_1_420px]">
                 <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-ink">
                   <span className="size-2 rounded-full bg-accent" />
@@ -85,7 +85,7 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <a
                       href={featured.url}
-                      className="arrow-link rounded-full bg-ink px-5 py-[13px] text-[15px] font-semibold text-white no-underline hover:text-white"
+                      className="arrow-link rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-white no-underline hover:text-white"
                     >
                       Visitar {featured.name} <span className="arrow">↗</span>
                     </a>
@@ -104,7 +104,7 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
         />
 
         <section id="que-es" className="border-y border-line-soft bg-soft">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-x-14 gap-y-10 px-8 py-28">
+          <div className="mx-auto grid max-w-310 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-x-14 gap-y-10 px-8 py-28">
             <h2 className="col-span-full font-display text-[40px] font-bold tracking-[-0.03em]">
               Qué entra en el mapa
             </h2>
@@ -134,10 +134,7 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
           </div>
         </section>
 
-        <section
-          id="api"
-          className="mx-auto max-w-[1240px] scroll-mt-6 px-8 pt-[120px]"
-        >
+        <section id="api" className="mx-auto max-w-310 scroll-mt-6 px-8 pt-30">
           <div className="flex flex-wrap items-start gap-x-16 gap-y-10">
             <div className="min-w-0 flex-[1_1_360px]">
               <p className="mb-3 text-sm font-medium text-muted">API abierta</p>
@@ -160,8 +157,8 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
           </div>
         </section>
 
-        <section id="suma" className="mx-auto max-w-[1240px] px-8 py-[120px]">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[36px] bg-ink px-[clamp(28px,5vw,64px)] py-[72px] text-white">
+        <section id="suma" className="mx-auto max-w-310 px-8 py-30">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[36px] bg-ink px-[clamp(28px,5vw,64px)] py-18 text-white">
             <div className="min-w-0 flex-[1_1_420px]">
               <h2 className="font-display text-[40px] leading-[1.05] font-bold tracking-[-0.03em]">
                 ¿Hiciste algo para tu ciudad?
@@ -172,7 +169,7 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
             </div>
             <Link
               href="/sumar"
-              className="rounded-full bg-accent px-[26px] py-4 text-[17px] font-semibold text-white no-underline hover:text-white"
+              className="rounded-full bg-accent px-6.5 py-4 text-[17px] font-semibold text-white no-underline hover:text-white"
             >
               Sumá un proyecto →
             </Link>

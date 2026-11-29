@@ -37,7 +37,7 @@ export function ProjectCard({
     <article className="card-hover flex flex-col gap-3 rounded-3xl border border-line bg-white p-7">
       <div className="flex items-center justify-between gap-2.5">
         <span
-          className="rounded-full px-2.5 py-[5px] text-xs font-semibold whitespace-nowrap"
+          className="rounded-full px-2.5 py-1.25 text-xs font-semibold whitespace-nowrap"
           style={{ color: t.ink, background: t.tint }}
         >
           {p.tipo ?? "Sin clasificar"}
@@ -56,9 +56,9 @@ export function ProjectCard({
         {p.description}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-[9px] py-1 text-xs font-semibold text-body">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.25 py-1 text-xs font-semibold text-body">
           <span
-            className="size-[7px] rounded-full"
+            className="size-1.75 rounded-full"
             style={{ background: ESTADOS[p.status] }}
           />
           {p.reviewed_on
@@ -68,7 +68,7 @@ export function ProjectCard({
         {p.repo_url && (
           <a
             href={p.repo_url}
-            className="inline-flex items-center gap-[5px] rounded-full bg-[#f3f4f6] px-[9px] py-1 text-xs font-semibold text-ink no-underline"
+            className="inline-flex items-center gap-1.25 rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold text-ink no-underline"
           >
             <svg
               width="12"
@@ -87,7 +87,7 @@ export function ProjectCard({
           </a>
         )}
         {p.open_data && (
-          <span className="inline-flex items-center gap-[5px] rounded-full bg-[#f3f4f6] px-[9px] py-1 text-xs font-semibold text-ink">
+          <span className="inline-flex items-center gap-1.25 rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold text-ink">
             {DB_ICON}
             Datos públicos
           </span>

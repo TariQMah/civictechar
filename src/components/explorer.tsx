@@ -33,7 +33,7 @@ const TOGGLES: [Toggle, string, (p: Project) => boolean][] = [
 ];
 
 const selectCls =
-  "h-[50px] w-full rounded-[14px] border-[1.5px] border-line bg-white px-3.5 text-base text-ink box-border";
+  "h-12.5 w-full rounded-[14px] border-[1.5px] border-line bg-white px-3.5 text-base text-ink box-border";
 const labelCls =
   "flex min-w-0 flex-col gap-2 text-[13px] font-medium text-muted";
 
@@ -233,7 +233,7 @@ export function Explorer({
   return (
     <section
       id="mapa"
-      className="mx-auto max-w-[1240px] scroll-mt-6 px-8 pt-6 pb-32"
+      className="mx-auto max-w-310 scroll-mt-6 px-8 pt-6 pb-32"
     >
       <div>
         <p className="mb-2 text-sm text-muted">
@@ -276,7 +276,7 @@ export function Explorer({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Nombre, tema o quién lo hace"
-                className={`${selectCls} pl-[42px]`}
+                className={`${selectCls} pl-10.5`}
               />
             </span>
           </label>
@@ -347,7 +347,7 @@ export function Explorer({
                 className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-[15px] font-medium text-ink"
               >
                 <span
-                  className="box-border grid size-[18px] place-items-center rounded-md border-[1.5px]"
+                  className="box-border grid size-4.5 place-items-center rounded-md border-[1.5px]"
                   style={{
                     borderColor: fl[k] ? "#111827" : "#9ca3af",
                     background: fl[k] ? "#111827" : "#ffffff",
@@ -404,8 +404,8 @@ export function Explorer({
         </div>
       )}
 
-      <div className="mt-14 flex flex-col items-start gap-[72px] min-[900px]:flex-row">
-        <div className="box-border w-full flex-none rounded-[28px] bg-soft px-5 pt-5 pb-4 min-[900px]:sticky min-[900px]:top-4 min-[900px]:w-[460px]">
+      <div className="mt-14 flex flex-col items-start gap-18 min-[900px]:flex-row">
+        <div className="box-border w-full flex-none rounded-[28px] bg-soft px-5 pt-5 pb-4 min-[900px]:sticky min-[900px]:top-4 min-[900px]:w-115">
           <div className="flex min-h-9 items-center justify-between gap-3 px-1.5">
             <span className="font-display text-[17px] font-bold">
               {hover ? nameOf(hover) : "Elegí una provincia"}
@@ -418,7 +418,7 @@ export function Explorer({
           </div>
           <svg
             ref={mapRef}
-            className={`map-3d block h-auto max-h-[820px] w-full overflow-visible ${mapPhase === "done" ? "" : `map-${mapPhase}`}`}
+            className={`map-3d block h-auto max-h-205 w-full overflow-visible ${mapPhase === "done" ? "" : `map-${mapPhase}`}`}
             viewBox="0 -10 440 1010"
             role="group"
             aria-label="Mapa de Argentina por provincia. Usá también el selector de provincia."
@@ -552,7 +552,7 @@ export function Explorer({
 
         <div className="min-w-0 flex-[1_1_560px]">
           {who && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-ink px-[22px] py-[18px] text-white">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-ink px-5.5 py-4.5 text-white">
               <span className="text-[15px]">
                 Perfil · <b className="font-display text-lg">{who}</b> ·{" "}
                 {plural(inSel.length, "proyecto", "proyectos")}
@@ -568,7 +568,7 @@ export function Explorer({
           )}
 
           {sel !== ALL && (
-            <div className="mb-7 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-[18px] border border-line px-[22px] py-5">
+            <div className="mb-7 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-[18px] border border-line px-5.5 py-5">
               <span className="inline-flex items-center gap-2 text-sm font-semibold">
                 <svg
                   width="16"
@@ -639,20 +639,20 @@ export function Explorer({
               <p className="m-0 font-display text-[22px] font-bold">
                 Todavía no hay proyectos de {nameOf(sel)}
               </p>
-              <p className="mx-auto mt-2 mb-[18px] max-w-[40ch] text-[15px] text-muted">
+              <p className="mx-auto mt-2 mb-4.5 max-w-[40ch] text-[15px] text-muted">
                 ¿Conocés uno? Un mapa, una alerta, un archivo o una herramienta
                 hecha para la provincia.
               </p>
               <Link
                 href="/sumar"
-                className="inline-flex rounded-full bg-accent px-5 py-[13px] font-semibold text-white no-underline hover:text-white"
+                className="inline-flex rounded-full bg-accent px-5 py-3.25 font-semibold text-white no-underline hover:text-white"
               >
                 Sumá el primero
               </Link>
             </div>
           )}
 
-          <div className="mt-[72px]">
+          <div className="mt-18">
             <h3 className="mb-1 font-display text-[22px] font-bold">
               En todo el país
             </h3>

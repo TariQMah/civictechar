@@ -50,7 +50,7 @@ export function NewsletterForm() {
             setError("");
           }}
           placeholder="vos@mail.com"
-          className="field !min-h-12 font-normal"
+          className="field min-h-12! font-normal"
         />
       </label>
       <Turnstile />

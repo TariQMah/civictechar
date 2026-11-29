@@ -22,7 +22,7 @@ export default async function Page() {
   return (
     <div className="min-h-screen bg-white text-ink">
       <SiteHeader active="problemas" />
-      <main className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-32">
+      <main className="mx-auto max-w-310 px-8 pt-26 pb-32">
         <Kicker>Problemas sin resolver</Kicker>
         <h1 className="max-w-[16ch] font-display text-[clamp(40px,6vw,60px)] leading-[0.98] font-bold tracking-[-0.04em]">
           Lo que tu ciudad necesita y nadie construyó

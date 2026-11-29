@@ -39,7 +39,7 @@ function Actions() {
     <div className="mt-10 flex flex-wrap gap-3">
       <Link
         href="#mapa"
-        className="rounded-full bg-accent px-[26px] py-[17px] text-[17px] font-semibold text-white no-underline hover:text-white"
+        className="rounded-full bg-accent px-6.5 py-4.25 text-[17px] font-semibold text-white no-underline hover:text-white"
       >
         Explorar el mapa →
       </Link>
@@ -67,7 +67,7 @@ export function HeroNational({
   national: number;
 }) {
   return (
-    <section id="top" className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-24">
+    <section id="top" className="mx-auto max-w-310 px-8 pt-26 pb-24">
       <p className="mb-7 text-[15px] font-medium text-muted">
         El mapa de la tecnología cívica argentina
       </p>
@@ -120,7 +120,7 @@ export function HeroProvince({
   national: number;
 }) {
   return (
-    <section id="top" className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-24">
+    <section id="top" className="mx-auto max-w-310 px-8 pt-26 pb-24">
       <p className="mb-7 text-[15px] font-medium text-muted">
         El mapa de la tecnología cívica argentina
       </p>

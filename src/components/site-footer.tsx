@@ -10,8 +10,8 @@ const PROVINCES = [...PROVINCE_SHAPES].sort((a, b) =>
 export function SiteFooter() {
   return (
     <footer className="border-t border-line-soft bg-soft">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap gap-x-20 gap-y-12 px-8 pt-24">
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-[18px]">
+      <div className="mx-auto flex max-w-310 flex-wrap gap-x-20 gap-y-12 px-8 pt-24">
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4.5">
           <Link
             href="/"
             aria-label="civictech.ar, inicio"
@@ -20,7 +20,7 @@ export function SiteFooter() {
             <LogoMark size={44} />
             <span>
               civictech
-              <span className="mx-px inline-block size-[7px] rounded-full bg-accent align-middle" />
+              <span className="mx-px inline-block size-1.75 rounded-full bg-accent align-middle" />
               ar
             </span>
           </Link>
@@ -30,7 +30,7 @@ export function SiteFooter() {
           </p>
           <Link
             href="/sumar"
-            className="self-start rounded-full bg-ink px-5 py-[13px] text-[15px] font-semibold text-white no-underline hover:text-white"
+            className="self-start rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-white no-underline hover:text-white"
           >
             Sumá un proyecto →
           </Link>
@@ -82,10 +82,7 @@ export function SiteFooter() {
           <span className="text-muted">Notas de prensa de cada provincia</span>
         </div>
       </div>
-      <nav
-        aria-label="Provincias"
-        className="mx-auto max-w-[1240px] px-8 pt-14"
-      >
+      <nav aria-label="Provincias" className="mx-auto max-w-310 px-8 pt-14">
         <span className="text-[13px] font-semibold text-muted">
           Tecnología cívica por provincia
         </span>
@@ -99,7 +96,7 @@ export function SiteFooter() {
           ))}
         </ul>
       </nav>
-      <div className="mx-auto max-w-[1240px] overflow-hidden px-8">
+      <div className="mx-auto max-w-310 overflow-hidden px-8">
         <p
           aria-hidden="true"
           className="mt-14 mb-12 font-display text-[clamp(56px,11.5vw,164px)] leading-[0.9] font-bold tracking-[-0.06em] whitespace-nowrap text-ink"
@@ -109,8 +106,8 @@ export function SiteFooter() {
           ar
         </p>
       </div>
-      <div className="border-t border-[#e3e6ea]">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-x-6 gap-y-2 px-8 py-5 text-sm text-muted">
+      <div className="border-t border-line">
+        <div className="mx-auto flex max-w-310 flex-wrap justify-between gap-x-6 gap-y-2 px-8 py-5 text-sm text-muted">
           <span>Hecho en Santa Fe, para toda la Argentina.</span>
           <nav
             aria-label="Legales"

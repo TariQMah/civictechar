@@ -13,7 +13,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
           () => {},
         )
       }
-      className="mt-6 min-h-[46px] cursor-pointer rounded-full border-[1.5px] border-ink bg-white px-[18px] text-[15px] font-semibold text-ink"
+      className="mt-6 min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-white px-4.5 text-[15px] font-semibold text-ink"
     >
       {copied ? "Copiado ✓" : label}
     </button>

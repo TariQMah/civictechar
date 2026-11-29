@@ -24,7 +24,7 @@ export function Switch({
       aria-checked={on}
       aria-label={label}
       onClick={onToggle}
-      className={`flex h-[30px] w-[52px] flex-none cursor-pointer items-center rounded-full border-0 p-[3px] ${
+      className={`flex h-7.5 w-13 flex-none cursor-pointer items-center rounded-full border-0 p-0.75 ${
         on ? "justify-end bg-accent" : "justify-start bg-[#c7cbd3]"
       }`}
     >
@@ -97,18 +97,18 @@ export function CookieConsent() {
               </div>
             </div>
           )}
-          <div className="mt-[18px] grid grid-cols-2 gap-2.5">
+          <div className="mt-4.5 grid grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={() => saveChoice("necesarias")}
-              className="min-h-[46px] cursor-pointer rounded-full border-[1.5px] border-ink bg-white text-[15px] font-semibold text-ink"
+              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-white text-[15px] font-semibold text-ink"
             >
               Solo necesarias
             </button>
             <button
               type="button"
               onClick={() => saveChoice("todas")}
-              className="min-h-[46px] cursor-pointer rounded-full border-[1.5px] border-ink bg-ink text-[15px] font-semibold text-white"
+              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-ink text-[15px] font-semibold text-white"
             >
               Aceptar todas
             </button>

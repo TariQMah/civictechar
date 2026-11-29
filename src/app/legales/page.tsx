@@ -21,7 +21,7 @@ export default function Page() {
   return (
     <div className="min-h-screen bg-white text-ink">
       <SiteHeader />
-      <main className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-32">
+      <main className="mx-auto max-w-310 px-8 pt-26 pb-32">
         <Kicker>Legales</Kicker>
         <h1 className="max-w-[16ch] font-display text-[clamp(40px,6vw,60px)] leading-[0.98] font-bold tracking-[-0.04em]">
           Términos, privacidad y cookies
@@ -37,7 +37,7 @@ export default function Page() {
         <div className="legal mt-20 flex flex-col items-start gap-24 min-[900px]:flex-row">
           <nav
             aria-label="En esta página"
-            className="flex w-full flex-none flex-col gap-1 text-[15px] min-[900px]:sticky min-[900px]:top-8 min-[900px]:w-[220px]"
+            className="flex w-full flex-none flex-col gap-1 text-[15px] min-[900px]:sticky min-[900px]:top-8 min-[900px]:w-55"
           >
             <span className="mb-2 text-[13px] font-semibold text-muted">
               En esta página

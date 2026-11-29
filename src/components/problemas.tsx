@@ -64,10 +64,10 @@ export function Problemas({
         : (b.published_at || "").localeCompare(a.published_at || ""),
     );
 
-  const selCls = "field !min-h-[46px] !rounded-xl !py-2.5";
+  const selCls = "field min-h-11.5! rounded-xl! py-2.5!";
 
   return (
-    <div className="mt-[72px] flex flex-col items-start gap-[72px] min-[900px]:flex-row">
+    <div className="mt-18 flex flex-col items-start gap-18 min-[900px]:flex-row">
       <div className="min-w-0 flex-[1_1_600px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <p className="m-0 text-[15px] text-muted">
@@ -80,7 +80,7 @@ export function Problemas({
               <select
                 value={fProv}
                 onChange={(e) => setFProv(e.target.value)}
-                className={`${selCls} min-w-[220px]`}
+                className={`${selCls} min-w-55`}
               >
                 <option value="todas">Todas</option>
                 {provinces.map((p) => (
@@ -118,7 +118,7 @@ export function Problemas({
                   onClick={() => toggle("votes", x.id)}
                   aria-pressed={voted}
                   aria-label="A mí también me pasa"
-                  className={`pop flex min-h-[92px] w-[76px] flex-none cursor-pointer flex-col items-center justify-center gap-1 rounded-[18px] border-[1.5px] ${
+                  className={`pop flex min-h-23 w-19 flex-none cursor-pointer flex-col items-center justify-center gap-1 rounded-[18px] border-[1.5px] ${
                     voted
                       ? "border-accent bg-accent-soft text-accent"
                       : "border-field bg-white text-ink"
@@ -145,7 +145,7 @@ export function Problemas({
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     {x.tema && (
-                      <span className="rounded-full bg-[#f3f4f6] px-2.5 py-[5px] text-xs font-semibold text-body">
+                      <span className="rounded-full bg-[#f3f4f6] px-2.5 py-1.25 text-xs font-semibold text-body">
                         {x.tema}
                       </span>
                     )}
@@ -172,7 +172,7 @@ export function Problemas({
                       type="button"
                       onClick={() => toggle("takes", x.id)}
                       aria-pressed={took}
-                      className={`min-h-[42px] cursor-pointer rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold ${
+                      className={`min-h-10.5 cursor-pointer rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold ${
                         took ? "bg-ink text-white" : "bg-white text-ink"
                       }`}
                     >
@@ -196,7 +196,7 @@ export function Problemas({
         )}
       </div>
 
-      <aside className="box-border w-full flex-none rounded-[28px] bg-soft p-8 min-[900px]:sticky min-[900px]:top-6 min-[900px]:w-[400px]">
+      <aside className="box-border w-full flex-none rounded-[28px] bg-soft p-8 min-[900px]:sticky min-[900px]:top-6 min-[900px]:w-100">
         {sent ? (
           <div className="flex flex-col gap-3.5">
             <h2 className="m-0 font-display text-[26px] font-bold">
@@ -209,7 +209,7 @@ export function Problemas({
             <button
               type="button"
               onClick={() => setSent(false)}
-              className="min-h-[46px] cursor-pointer rounded-full border-[1.5px] border-ink bg-white text-[15px] font-semibold text-ink"
+              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-white text-[15px] font-semibold text-ink"
             >
               Contar otro
             </button>
@@ -233,7 +233,7 @@ export function Problemas({
                 } else setError(r.error);
               });
             }}
-            className="flex flex-col gap-[18px]"
+            className="flex flex-col gap-4.5"
           >
             <h2 className="m-0 font-display text-[26px] font-bold tracking-[-0.02em]">
               Contá un problema
@@ -300,7 +300,7 @@ export function Problemas({
             <button
               type="submit"
               disabled={pending}
-              className="min-h-[50px] cursor-pointer rounded-full border-0 bg-accent text-base font-semibold text-white disabled:opacity-60"
+              className="min-h-12.5 cursor-pointer rounded-full border-0 bg-accent text-base font-semibold text-white disabled:opacity-60"
             >
               {pending ? "Enviando…" : "Enviar problema"}
             </button>

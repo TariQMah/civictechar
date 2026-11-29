@@ -48,7 +48,7 @@ function Pill({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-[15px] text-sm font-medium ${
+      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3.75 text-sm font-medium ${
         on ? onCls : "border-field bg-white text-ink"
       }`}
     >
@@ -78,7 +78,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
 
   if (sent)
     return (
-      <main className="mx-auto flex max-w-[720px] flex-col items-center px-8 pt-[110px] pb-[140px] text-center">
+      <main className="mx-auto flex max-w-180 flex-col items-center px-8 pt-27.5 pb-35 text-center">
         <span className="grid size-16 place-items-center rounded-full bg-accent">
           <svg
             width="28"
@@ -104,7 +104,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className="rounded-full bg-ink px-6 py-[15px] font-semibold text-white no-underline hover:text-white"
+            className="rounded-full bg-ink px-6 py-3.75 font-semibold text-white no-underline hover:text-white"
           >
             Volver al mapa
           </Link>
@@ -114,7 +114,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
               setF(blank());
               setSent(false);
             }}
-            className="min-h-[52px] cursor-pointer rounded-full border-[1.5px] border-ink bg-white px-6 font-semibold text-ink"
+            className="min-h-13 cursor-pointer rounded-full border-[1.5px] border-ink bg-white px-6 font-semibold text-ink"
           >
             Sumar otro
           </button>
@@ -129,12 +129,12 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
   ];
 
   return (
-    <main className="mx-auto max-w-[1240px] px-8 pt-[104px] pb-32">
+    <main className="mx-auto max-w-310 px-8 pt-26 pb-32">
       <Kicker>Sumá un proyecto</Kicker>
       <h1 className="max-w-[16ch] font-display text-[clamp(40px,6vw,56px)] leading-none font-bold tracking-[-0.04em]">
         ¿Hiciste algo para tu ciudad?
       </h1>
-      <p className="mt-[18px] max-w-[54ch] text-lg leading-[1.55] text-muted">
+      <p className="mt-4.5 max-w-[54ch] text-lg leading-[1.55] text-muted">
         También podés sumar un proyecto que conozcas aunque no sea tuyo.
         Revisamos cada uno antes de ponerlo en el mapa.
       </p>
@@ -181,10 +181,10 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
           className="flex min-w-0 flex-[1_1_600px] flex-col gap-14"
         >
           <fieldset className="m-0 flex flex-col gap-6 border-0 p-0">
-            <legend className="mb-[18px] p-0 font-display text-[22px] font-bold">
+            <legend className="mb-4.5 p-0 font-display text-[22px] font-bold">
               El proyecto
             </legend>
-            <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-2">
               <label className="label">
                 Nombre
                 <input
@@ -225,7 +225,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                 {160 - f.description.length} caracteres disponibles
               </span>
             </label>
-            <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-3">
               <label className="label">
                 Provincia
                 <select
@@ -372,7 +372,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
           </fieldset>
 
           <fieldset className="m-0 flex flex-col gap-6 border-0 p-0">
-            <legend className="mb-[18px] p-0 font-display text-[22px] font-bold">
+            <legend className="mb-4.5 p-0 font-display text-[22px] font-bold">
               Quién lo carga
             </legend>
             <div
@@ -393,7 +393,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                 Lo conozco
               </Pill>
             </div>
-            <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-2">
               <label className="label">
                 Tu nombre
                 <input
@@ -430,7 +430,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
               <span
                 role="status"
                 aria-label="Enviado"
-                className="submit-done grid size-[52px] place-items-center rounded-full bg-[#16a34a]"
+                className="submit-done grid size-13 place-items-center rounded-full bg-[#16a34a]"
               >
                 <svg
                   className="draw-check"
@@ -451,7 +451,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
               <button
                 type="submit"
                 disabled={pending}
-                className="min-h-[52px] cursor-pointer rounded-full border-0 bg-accent px-7 text-base font-semibold text-white disabled:opacity-60"
+                className="min-h-13 cursor-pointer rounded-full border-0 bg-accent px-7 text-base font-semibold text-white disabled:opacity-60"
               >
                 {pending ? "Enviando…" : "Sumar al mapa →"}
               </button>
@@ -472,7 +472,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
 
         <aside
           aria-label="Vista previa"
-          className="box-border w-full flex-none rounded-[28px] bg-soft p-[26px] min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:w-[420px]"
+          className="box-border w-full flex-none rounded-[28px] bg-soft p-6.5 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:w-105"
         >
           <p className="mb-4 text-sm font-semibold text-muted">
             Así se va a ver en el mapa
@@ -480,7 +480,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
           <article className="flex flex-col gap-2 rounded-[20px] border border-line bg-white p-5">
             <div className="flex items-center justify-between gap-2.5">
               <span
-                className="rounded-full px-2.5 py-[5px] text-xs font-semibold whitespace-nowrap"
+                className="rounded-full px-2.5 py-1.25 text-xs font-semibold whitespace-nowrap"
                 style={{ color: t.ink, background: t.tint }}
               >
                 {f.tipo}
@@ -493,7 +493,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             <h3 className="mt-1 font-display text-[21px] leading-[1.15] font-bold tracking-[-0.02em]">
               {f.name || "Tu proyecto"}
             </h3>
-            <p className="m-0 text-[15px] leading-[1.5] text-muted">
+            <p className="m-0 text-[15px] leading-normal text-muted">
               {f.description || "Una o dos líneas sobre qué problema resuelve."}
             </p>
             {badges.length > 0 && (
@@ -501,7 +501,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                 {badges.map((b) => (
                   <span
                     key={b}
-                    className="rounded-full bg-[#f3f4f6] px-[9px] py-1 text-xs font-medium text-body"
+                    className="rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-medium text-body"
                   >
                     {b}
                   </span>
@@ -521,7 +521,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
               <span className="text-[13px] font-semibold">Visitar ↗</span>
             </div>
           </article>
-          <p className="mt-[18px] text-sm leading-[1.5] text-muted">
+          <p className="mt-4.5 text-sm leading-normal text-muted">
             Se actualiza mientras escribís. Cuando lo publiquemos, la provincia
             se pinta en el mapa.
           </p>

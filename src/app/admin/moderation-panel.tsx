@@ -197,12 +197,12 @@ export function ModerationPanel({
     ["history", "Historial", log.length],
   ];
   const t = cur?.tipo ? TIPOS[cur.tipo] : { ink: "#374151", tint: "#f3f4f6" };
-  const inputCls = "field !min-h-12 !rounded-xl !py-[11px]";
+  const inputCls = "field min-h-12! rounded-xl! py-2.75!";
 
   return (
     <div className="min-h-screen bg-soft text-ink">
       <header className="bg-ink text-white">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-6 px-8 py-4">
+        <div className="mx-auto flex max-w-340 flex-wrap items-center gap-6 px-8 py-4">
           <Link
             href="/"
             className="flex items-center gap-2.5 font-display text-[19px] font-bold tracking-[-0.03em] text-white no-underline hover:text-white"
@@ -210,7 +210,7 @@ export function ModerationPanel({
             <LogoMark size={28} inverted />
             <Wordmark />
           </Link>
-          <span className="rounded-full bg-white/12 px-3 py-[5px] text-sm font-semibold">
+          <span className="rounded-full bg-white/12 px-3 py-1.25 text-sm font-semibold">
             Moderación
           </span>
           <span className="ml-auto text-sm text-[#cbd2dc]">{admin}</span>
@@ -224,7 +224,7 @@ export function ModerationPanel({
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1360px] px-8 pt-12 pb-24">
+      <main className="mx-auto max-w-340 px-8 pt-12 pb-24">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <h1 className="font-display text-[40px] leading-[1.05] font-bold tracking-[-0.03em]">
@@ -245,7 +245,7 @@ export function ModerationPanel({
           <div
             role="tablist"
             aria-label="Qué revisar"
-            className="flex gap-1.5 rounded-full bg-[#e8eaee] p-[5px]"
+            className="flex gap-1.5 rounded-full bg-[#e8eaee] p-1.25"
           >
             {tabs.map(([k, label, n]) => (
               <button
@@ -260,7 +260,7 @@ export function ModerationPanel({
                   setToast(null);
                   setError("");
                 }}
-                className={`inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border-0 px-4 text-[15px] font-semibold ${
+                className={`inline-flex min-h-10.5 cursor-pointer items-center gap-2 rounded-full border-0 px-4 text-[15px] font-semibold ${
                   tab === k
                     ? "bg-white text-ink shadow-[0_1px_3px_rgba(17,24,39,.12)]"
                     : "bg-transparent text-muted"
@@ -268,7 +268,7 @@ export function ModerationPanel({
               >
                 {label}
                 <span
-                  className={`inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1.5 text-xs ${
+                  className={`inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full px-1.5 text-xs ${
                     k !== "history" && n > 0
                       ? "bg-accent text-white"
                       : "bg-field text-body"
@@ -284,7 +284,7 @@ export function ModerationPanel({
         {toast && (
           <div
             role="status"
-            className={`mt-7 flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-[18px] py-3.5 text-[15px] font-medium ${
+            className={`mt-7 flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4.5 py-3.5 text-[15px] font-medium ${
               toast.ok
                 ? "bg-[#dcfce7] text-[#14532d]"
                 : "bg-[#fee2e2] text-[#7f1d1d]"
@@ -304,7 +304,7 @@ export function ModerationPanel({
             {log.map((l) => (
               <div
                 key={l.id}
-                className="flex flex-wrap items-baseline gap-x-5 gap-y-2 border-b border-line-soft py-[18px]"
+                className="flex flex-wrap items-baseline gap-x-5 gap-y-2 border-b border-line-soft py-4.5"
               >
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -337,7 +337,7 @@ export function ModerationPanel({
           </div>
         ) : (
           <div className="mt-10 flex flex-col items-start gap-8 min-[1000px]:flex-row">
-            <div className="flex w-full flex-none flex-col gap-2.5 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:w-[380px]">
+            <div className="flex w-full flex-none flex-col gap-2.5 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:w-95">
               {list.map((x) => {
                 const on = cur?.id === x.id;
                 return (
@@ -350,7 +350,7 @@ export function ModerationPanel({
                       setRejecting(false);
                       setError("");
                     }}
-                    className={`card-hover flex w-full cursor-pointer flex-col gap-1.5 rounded-[18px] border-[1.5px] bg-white px-5 py-[18px] text-left text-ink ${
+                    className={`card-hover flex w-full cursor-pointer flex-col gap-1.5 rounded-[18px] border-[1.5px] bg-white px-5 py-4.5 text-left text-ink ${
                       on
                         ? "border-accent shadow-[0_10px_24px_-18px_rgba(17,24,39,.5)]"
                         : "border-line"
@@ -366,7 +366,7 @@ export function ModerationPanel({
                       {(x.city ? x.city + ", " : "") + provName(x.province_id)}
                     </span>
                     {x.dupOf && (
-                      <span className="self-start rounded-full bg-[#fef3c7] px-2 py-[3px] text-xs font-semibold text-[#92400e]">
+                      <span className="self-start rounded-full bg-[#fef3c7] px-2 py-0.75 text-xs font-semibold text-[#92400e]">
                         Posible repetido
                       </span>
                     )}
@@ -433,7 +433,7 @@ export function ModerationPanel({
                     </div>
                   )}
 
-                  <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-5 gap-y-[18px]">
+                  <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-5 gap-y-4.5">
                     <label className="label">
                       {isProject ? "Nombre" : "Título"}
                       <input
@@ -465,7 +465,7 @@ export function ModerationPanel({
                         value={cur.description}
                         onChange={(e) => upd("description", e.target.value)}
                         rows={3}
-                        className="field !rounded-xl"
+                        className="field rounded-xl!"
                       />
                     </label>
                     <label className="label">
@@ -578,7 +578,7 @@ export function ModerationPanel({
                     <p className="mb-3 text-sm font-semibold text-muted">
                       Así se va a ver
                     </p>
-                    <article className="flex max-w-[420px] flex-col gap-2.5 rounded-[20px] border border-line bg-white p-[22px]">
+                    <article className="flex max-w-105 flex-col gap-2.5 rounded-[20px] border border-line bg-white p-5.5">
                       <span className="flex flex-wrap gap-2 text-xs font-semibold">
                         <span
                           className="rounded-full px-2.5 py-1"
@@ -588,7 +588,7 @@ export function ModerationPanel({
                         </span>
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 text-body">
                           <span
-                            className="size-[7px] rounded-full"
+                            className="size-1.75 rounded-full"
                             style={{
                               background:
                                 ESTADOS[
@@ -631,7 +631,7 @@ export function ModerationPanel({
                             key={r}
                             type="button"
                             onClick={() => setReason(r)}
-                            className={`min-h-[38px] cursor-pointer rounded-full border-[1.5px] px-3.5 text-sm font-medium ${
+                            className={`min-h-9.5 cursor-pointer rounded-full border-[1.5px] px-3.5 text-sm font-medium ${
                               reason === r
                                 ? "border-ink bg-ink text-white"
                                 : "border-field bg-white text-ink"
@@ -646,7 +646,7 @@ export function ModerationPanel({
                         onChange={(e) => setReason(e.target.value)}
                         rows={2}
                         placeholder="O escribí el motivo"
-                        className="field !rounded-xl"
+                        className="field rounded-xl!"
                       />
                     </div>
                   )}
@@ -662,7 +662,7 @@ export function ModerationPanel({
                           type="button"
                           disabled={pending}
                           onClick={() => finish("publicado")}
-                          className="min-h-[50px] cursor-pointer rounded-full border-0 bg-[#166534] px-[26px] text-base font-semibold text-white disabled:opacity-60"
+                          className="min-h-12.5 cursor-pointer rounded-full border-0 bg-[#166534] px-6.5 text-base font-semibold text-white disabled:opacity-60"
                         >
                           Publicar
                         </button>
@@ -674,7 +674,7 @@ export function ModerationPanel({
                             setToast(null),
                             setError("")
                           )}
-                          className="min-h-[50px] cursor-pointer rounded-full border-[1.5px] border-[#991b1b] bg-white px-[22px] text-base font-semibold text-[#991b1b]"
+                          className="min-h-12.5 cursor-pointer rounded-full border-[1.5px] border-[#991b1b] bg-white px-5.5 text-base font-semibold text-[#991b1b]"
                         >
                           Rechazar
                         </button>
@@ -685,7 +685,7 @@ export function ModerationPanel({
                             setSelId(list[(i + 1) % list.length].id);
                             setToast(null);
                           }}
-                          className="ml-auto min-h-[50px] cursor-pointer border-0 bg-transparent px-4 text-[15px] font-medium text-muted"
+                          className="ml-auto min-h-12.5 cursor-pointer border-0 bg-transparent px-4 text-[15px] font-medium text-muted"
                         >
                           Dejar para después →
                         </button>
@@ -700,14 +700,14 @@ export function ModerationPanel({
                               ? finish("rechazado", reason.trim())
                               : setError("Elegí o escribí un motivo.")
                           }
-                          className="min-h-[50px] cursor-pointer rounded-full border-0 bg-[#991b1b] px-[26px] text-base font-semibold text-white disabled:opacity-60"
+                          className="min-h-12.5 cursor-pointer rounded-full border-0 bg-[#991b1b] px-6.5 text-base font-semibold text-white disabled:opacity-60"
                         >
                           Rechazar
                         </button>
                         <button
                           type="button"
                           onClick={() => (setRejecting(false), setError(""))}
-                          className="min-h-[50px] cursor-pointer border-0 bg-transparent px-4 text-[15px] font-medium text-muted"
+                          className="min-h-12.5 cursor-pointer border-0 bg-transparent px-4 text-[15px] font-medium text-muted"
                         >
                           Cancelar
                         </button>

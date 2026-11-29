@@ -13,11 +13,11 @@ export function CookiePrefs() {
 
   return (
     <div>
-      <div className="max-w-[640px] rounded-[20px] border-[1.5px] border-line px-6 py-2">
-        <div className="flex items-center justify-between gap-5 border-b border-line-soft py-[18px]">
+      <div className="max-w-160 rounded-[20px] border-[1.5px] border-line px-6 py-2">
+        <div className="flex items-center justify-between gap-5 border-b border-line-soft py-4.5">
           <div>
-            <p className="!m-0 font-semibold !text-ink">Necesarias</p>
-            <p className="!mt-0.5 !mb-0 !text-[15px]">
+            <p className="m-0! font-semibold text-ink!">Necesarias</p>
+            <p className="mt-0.5! mb-0! text-[15px]!">
               Hacen funcionar el sitio. No se pueden apagar.
             </p>
           </div>
@@ -25,10 +25,10 @@ export function CookiePrefs() {
             Siempre activas
           </span>
         </div>
-        <div className="flex items-center justify-between gap-5 py-[18px]">
+        <div className="flex items-center justify-between gap-5 py-4.5">
           <div>
-            <p className="!m-0 font-semibold !text-ink">Analítica</p>
-            <p className="!mt-0.5 !mb-0 !text-[15px]">
+            <p className="m-0! font-semibold text-ink!">Analítica</p>
+            <p className="mt-0.5! mb-0! text-[15px]!">
               Nos ayuda a saber qué partes del mapa sirven.
             </p>
           </div>

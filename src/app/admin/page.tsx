@@ -129,7 +129,7 @@ async function Admin() {
   if (!admin) {
     return (
       <main className="grid min-h-screen place-items-center bg-soft px-6">
-        <div className="max-w-[420px] rounded-3xl bg-white p-8">
+        <div className="max-w-105 rounded-3xl bg-white p-8">
           <h1 className="font-display text-2xl font-bold">Tu sesión venció</h1>
           <p className="mt-2 text-[15px] text-muted">
             Pedí un link nuevo para entrar.

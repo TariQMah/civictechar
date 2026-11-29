@@ -148,7 +148,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
         }}
       />
       <SiteHeader />
-      <main className="mx-auto max-w-[1240px] px-8 pt-16 pb-32">
+      <main className="mx-auto max-w-310 px-8 pt-16 pb-32">
         <nav aria-label="Estás en" className="text-sm text-muted">
           <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0">
             <li>
@@ -180,7 +180,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
           <div className="min-w-0 flex-[1_1_560px]">
             <div className="flex flex-wrap items-center gap-2.5">
               <span
-                className="rounded-full px-2.5 py-[5px] text-xs font-semibold"
+                className="rounded-full px-2.5 py-1.25 text-xs font-semibold"
                 style={{ color: t.ink, background: t.tint }}
               >
                 {p.tipo ?? "Sin clasificar"}
@@ -196,20 +196,20 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-[9px] py-1 text-xs font-semibold text-body">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.25 py-1 text-xs font-semibold text-body">
                 <span
-                  className="size-[7px] rounded-full"
+                  className="size-1.75 rounded-full"
                   style={{ background: ESTADOS[p.status] }}
                 />
                 {p.status}
               </span>
               {p.repo_url && (
-                <span className="rounded-full bg-[#f3f4f6] px-[9px] py-1 text-xs font-semibold">
+                <span className="rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold">
                   Código abierto
                 </span>
               )}
               {p.open_data && (
-                <span className="rounded-full bg-[#f3f4f6] px-[9px] py-1 text-xs font-semibold">
+                <span className="rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold">
                   Datos públicos
                 </span>
               )}
@@ -220,7 +220,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
                 {p.url && (
                   <a
                     href={p.url}
-                    className="arrow-link rounded-full bg-ink px-5 py-[13px] text-[15px] font-semibold text-white no-underline hover:text-white"
+                    className="arrow-link rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-white no-underline hover:text-white"
                   >
                     Visitar {p.name} <span className="arrow">↗</span>
                   </a>
