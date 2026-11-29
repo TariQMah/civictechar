@@ -13,7 +13,6 @@ export async function generateMetadata({
     lang,
     description: getDict(lang).meta.homeDescription,
     path: "/",
-    ownImage: true,
   });
 }
 

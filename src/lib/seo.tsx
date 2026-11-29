@@ -23,7 +23,7 @@ const OG_BASE = {
  * `og:title` y `og:description` los completa Next a partir de `title` y `description`.
  *
  * Al definir `openGraph`, la página pierde la imagen de app/opengraph-image.tsx, así que se la volvemos a poner.
- * Las páginas con su propio opengraph-image.tsx (o la home, que usa el del root) pasan `ownImage` para no taparla:
+ * Las páginas con su propio opengraph-image.tsx pasan `ownImage` para no taparla:
  * una `images` explícita le gana a la imagen por archivo.
  */
 export function pageMeta({

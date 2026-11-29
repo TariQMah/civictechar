@@ -89,6 +89,12 @@
     transform-origin: 50% 62%;
   }
 
+  /* Las provincias son links con tabIndex -1 (al teclado lo cubre el selector): sin recuadro de foco al hacer clic. */
+  .map-3d a {
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .map-prov {
     cursor: pointer;
     transition: fill 0.2s ease;
