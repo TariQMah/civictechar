@@ -53,6 +53,7 @@ export const en: Dict = {
     explore: "Explore",
     problems: "Unsolved problems",
     api: "API",
+    theme: "Switch between light and dark mode",
   },
 
   footer: {

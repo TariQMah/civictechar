@@ -7,6 +7,9 @@ import { HTML_LANG, LANGS, OG_LOCALE, getDict, isLang } from "@/lib/i18n";
 import { SITE, rootOpenGraph } from "@/lib/seo";
 import "../globals.css";
 
+// Antes de pintar: si la persona eligió un tema con el botón del header, lo aplicamos ya (sin parpadeo).
+const THEME_SCRIPT = `try{var t=localStorage.getItem("ct_theme");if(t==="dark"||t==="light")document.documentElement.classList.add(t)}catch(e){}`;
+
 // Fuentes alojadas en el sitio: no hay pedidos a Google Fonts (mejor para la privacidad).
 const inter = localFont({
   src: "../fonts/inter-latin-wght-normal.woff2",
@@ -48,7 +51,11 @@ export default async function RootLayout({
     <html
       lang={HTML_LANG[lang]}
       className={`${inter.variable} ${grotesk.variable} antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-surface text-ink">
         <I18nProvider lang={lang}>
           {children}

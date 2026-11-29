@@ -297,6 +297,17 @@ export default async function Page({ params }: PageProps<"/[lang]/legales">) {
                     </tr>
                     <tr>
                       <td>
+                        <code>ct_theme</code>
+                      </td>
+                      <td>
+                        Recuerda si elegiste modo claro u oscuro. Solo se guarda
+                        si usás el botón del encabezado.
+                      </td>
+                      <td>Necesaria</td>
+                      <td>Hasta que borres los datos del navegador</td>
+                    </tr>
+                    <tr>
+                      <td>
                         <code>_ga</code>
                       </td>
                       <td>

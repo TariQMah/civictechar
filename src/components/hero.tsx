@@ -1,19 +1,69 @@
 import Link from "next/link";
+import { PROVINCE_SHAPES } from "@/lib/geo";
 import { type Lang, i18n } from "@/lib/i18n";
 import { CountUp } from "./count-up";
 
-/** Ciudades con proyectos en el mapa. La última repite la primera para que el loop no salte. */
-const CITIES = [
-  "Santa Fe",
-  "Rosario",
-  "Córdoba",
-  "Jujuy",
-  "Mendoza",
-  "Neuquén",
-  "Ushuaia",
-  "Posadas",
-  "Santa Fe",
+/** Ciudades con proyectos en el mapa y su provincia. La última repite la primera para que el loop no salte. */
+const CITIES: [string, string][] = [
+  ["Santa Fe", "santa-fe"],
+  ["Rosario", "santa-fe"],
+  ["Córdoba", "cordoba"],
+  ["Jujuy", "jujuy"],
+  ["Mendoza", "mendoza"],
+  ["Neuquén", "neuquen"],
+  ["Ushuaia", "tierra-del-fuego"],
+  ["Posadas", "misiones"],
+  ["Santa Fe", "santa-fe"],
 ];
+
+/** Contorno de cada provincia, encuadrado en su propia caja (Tierra del Fuego: solo la isla grande). */
+const OUTLINES = CITIES.slice(0, -1).map(([, id]) => {
+  const shape = PROVINCE_SHAPES.find((s) => s.id === id)!;
+  const d = id === "tierra-del-fuego" ? shape.d.split("Z")[0] + "Z" : shape.d;
+  const pts = [...d.matchAll(/([\d.]+),([\d.]+)/g)].map((m) => [
+    Number(m[1]),
+    Number(m[2]),
+  ]);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+  const [w, h] = [Math.max(...xs) - x0, Math.max(...ys) - y0];
+  const pad = Math.max(w, h) * 0.06;
+  const viewBox = [x0 - pad, y0 - pad, w + 2 * pad, h + 2 * pad]
+    .map((n) => n.toFixed(1))
+    .join(" ");
+  // Trazo de ~2,5 px en pantalla: se escala con la caja de cada provincia.
+  const stroke = (Math.max(w, h) * 1.12 * 2.5) / 420;
+  return { name: shape.name, d, viewBox, stroke };
+});
+
+/**
+ * Al lado del título se dibuja el contorno de la provincia de la ciudad que rota,
+ * con el mismo ritmo que el texto (18 s, 2,25 s por ciudad). Decorativo.
+ */
+function HeroOutline() {
+  return (
+    <div
+      aria-hidden="true"
+      className="hero-outline pointer-events-none absolute top-16 right-0 hidden h-118 w-80 min-[1400px]:block"
+    >
+      {OUTLINES.map((o, i) => (
+        <div key={i} style={{ "--k": i } as React.CSSProperties}>
+          <svg
+            viewBox={o.viewBox}
+            preserveAspectRatio="xMidYMid meet"
+            className="absolute inset-x-0 top-0 h-[calc(100%-44px)] w-full overflow-visible"
+          >
+            <path d={o.d} pathLength={1} strokeWidth={o.stroke} />
+          </svg>
+          <span className="absolute inset-x-0 bottom-0 text-center text-sm font-semibold tracking-[0.02em] text-muted">
+            {o.name}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 type Stat = { value: React.ReactNode; label: string };
 
@@ -72,7 +122,8 @@ export function HeroNational({
 }) {
   const { t } = i18n(lang);
   return (
-    <section id="top" className="mx-auto max-w-310 px-8 pt-26 pb-24">
+    <section id="top" className="relative mx-auto max-w-310 px-8 pt-26 pb-24">
+      <HeroOutline />
       <p className="mb-7 text-[15px] font-medium text-muted">{t.hero.kicker}</p>
       <h1 className={h1} aria-label={t.hero.titleLabel}>
         <span aria-hidden="true">
@@ -83,7 +134,7 @@ export function HeroNational({
         </span>
         <span aria-hidden="true" className="hero-roll text-accent">
           <span>
-            {CITIES.map((c, i) => (
+            {CITIES.map(([c], i) => (
               <b key={i}>{c}.</b>
             ))}
           </span>

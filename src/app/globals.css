@@ -130,13 +130,45 @@
 
   .card-hover {
     transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
+      border-color 0.2s ease,
+      box-shadow 0.25s ease,
+      translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .card-hover:hover {
     border-color: #c7cbd3;
-    box-shadow: 0 14px 30px -22px rgba(17, 24, 39, 0.45);
+    box-shadow: 0 22px 40px -26px rgba(17, 24, 39, 0.5);
+  }
+
+  /* Línea del color del tipo que se dibuja arriba de la ficha al pasar el mouse */
+  .card-bar {
+    position: absolute;
+    top: -1px;
+    left: 28px;
+    right: 28px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .card-hover:hover .card-bar {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-hover:hover {
+      translate: 0 -4px;
+    }
+    .card-bar {
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .card-dot {
+      transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    .card-hover:hover .card-dot {
+      transform: scale(1.6);
+    }
   }
 
   /* Textos legales */
@@ -324,7 +356,9 @@
     .reveal {
       animation: reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 35%;
+      /* La segunda ficha de cada fila entra un poco después */
+      animation-range: entry calc(var(--j, 0) * 10%) entry
+        calc(35% + var(--j, 0) * 10%);
     }
   }
 }
@@ -528,7 +562,7 @@
   background: var(--map-r3);
 }
 
-/* ───── Modo oscuro: sigue la preferencia del sistema. El panel (.light) queda siempre claro. ───── */
+/* ───── Modo oscuro: sigue el sistema, salvo que la persona elija con el botón (.dark / .light en <html>). El panel (.light) queda siempre claro. ───── */
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
@@ -565,6 +599,63 @@
   :root:not(.light) .card-hover:hover {
     border-color: #3b4354;
     box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* Modo oscuro elegido a mano con el botón del header (gana sobre el sistema). */
+:root.dark {
+  color-scheme: dark;
+  --color-ink: #eef0f4;
+  --color-body: #cdd2db;
+  --color-muted: #a6aebb;
+  --color-faint: #8d96a5;
+  --color-line: #2b3242;
+  --color-line-soft: #222937;
+  --color-field: #3b4354;
+  --color-soft: #151a24;
+  --color-surface: #0c1017;
+  --color-accent: #5b93ff;
+  --color-accent-soft: #15223d;
+  --color-on-ink: #0c1017;
+  --color-on-ink-muted: #3b4354;
+  --color-on-accent: #0b1220;
+  --color-dot: #5b93ff;
+
+  --map-r0: #262e3d;
+  --map-r1: #1f3a74;
+  --map-r2: #2d57b6;
+  --map-r3: #4479ea;
+  --map-u0: #303a4d;
+  --map-u1: #27478c;
+  --map-u2: #3866cc;
+  --map-u3: #568af6;
+  --map-sel: #8db4ff;
+  --map-ext1: #05070b;
+  --map-ext2: #0a0d14;
+  --map-stroke: #0c1017;
+}
+
+:root.dark .card-hover:hover {
+  border-color: #3b4354;
+  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.8);
+}
+
+/* Botón de tema: muestra la luna en claro y el sol en oscuro, sin esperar a JS. */
+.theme-sun {
+  display: none;
+}
+:root.dark .theme-sun {
+  display: block;
+}
+:root.dark .theme-moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .theme-sun {
+    display: block;
+  }
+  :root:not(.light) .theme-moon {
+    display: none;
   }
 }
 
@@ -637,5 +728,76 @@
   }
   60% {
     transform: scale(0.92);
+  }
+}
+
+/* ───── Hero: contorno de la provincia de la ciudad que rota ───── */
+.hero-outline > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.hero-outline > div:first-child {
+  opacity: 1;
+}
+
+.hero-outline path {
+  fill: var(--color-accent-soft);
+  stroke: var(--color-accent);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cada contorno entra mientras su ciudad sube (0,4 s antes del cambio) y sale con ella. */
+  .hero-outline > div {
+    animation: outline-show 18s linear infinite;
+    animation-delay: calc(var(--k) * 2.25s - 0.405s);
+  }
+  .hero-outline path {
+    stroke-dasharray: 1;
+    animation:
+      outline-draw 18s cubic-bezier(0.6, 0, 0.2, 1) infinite,
+      outline-fill 18s ease infinite;
+    animation-delay: calc(var(--k) * 2.25s - 0.405s);
+  }
+}
+
+@keyframes outline-show {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  2.25%,
+  12.5% {
+    opacity: 1;
+    transform: none;
+  }
+  14.75%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes outline-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  9%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes outline-fill {
+  0%,
+  6% {
+    fill-opacity: 0;
+  }
+  11%,
+  100% {
+    fill-opacity: 1;
   }
 }

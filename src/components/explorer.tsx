@@ -608,7 +608,13 @@ export function Explorer({
             className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-7"
           >
             {shown.map((p, i) => (
-              <div key={p.id} className="reveal">
+              <div
+                key={p.id}
+                className="reveal"
+                style={{ "--j": i % 2 } as React.CSSProperties}
+                onMouseEnter={() => p.province_id && setHover(p.province_id)}
+                onMouseLeave={() => setHover(null)}
+              >
                 <div
                   className="card-in h-full [&>article]:h-full"
                   style={{ "--i": Math.min(i, 12) } as React.CSSProperties}

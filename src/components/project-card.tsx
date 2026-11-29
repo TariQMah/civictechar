@@ -45,12 +45,22 @@ export function ProjectCard({
     ? TIPOS[p.tipo]
     : { ink: "#374151", tint: "#f3f4f6", dot: "#9ca3af" };
   return (
-    <article className="card-hover flex flex-col gap-3 rounded-3xl border border-line bg-surface p-7">
+    <article className="card-hover relative flex flex-col gap-3 rounded-3xl border border-line bg-surface p-7">
+      <span
+        aria-hidden="true"
+        className="card-bar"
+        style={{ background: t.dot }}
+      />
       <div className="flex items-center justify-between gap-2.5">
         <span
-          className="rounded-full px-2.5 py-1.25 text-xs font-semibold whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.25 text-xs font-semibold whitespace-nowrap"
           style={{ color: t.ink, background: t.tint }}
         >
+          <span
+            aria-hidden="true"
+            className="card-dot size-1.5 rounded-full"
+            style={{ background: t.dot }}
+          />
           {tipoLabel(lang, p.tipo)}
         </span>
         <span className="truncate text-xs text-muted">{p.place}</span>

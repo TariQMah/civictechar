@@ -54,6 +54,7 @@ export const es = {
     explore: "Explorar",
     problems: "Problemas sin resolver",
     api: "API",
+    theme: "Cambiar entre modo claro y oscuro",
   },
 
   footer: {

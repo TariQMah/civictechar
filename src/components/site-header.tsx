@@ -2,6 +2,7 @@ import Link from "next/link";
 import { type Lang, i18n } from "@/lib/i18n";
 import { LogoMark, Wordmark } from "./brand";
 import { LangSwitch } from "./lang-switch";
+import { ThemeToggle } from "./theme-toggle";
 
 type Active = "explorar" | "problemas" | "sumar" | null;
 
@@ -16,8 +17,8 @@ export function SiteHeader({
   const nav = (path: string, label: string, key: Active) => (
     <Link
       href={href(path)}
-      aria-current={active === key ? "page" : undefined}
-      className={`no-underline ${active === key ? "font-semibold text-ink" : "text-muted"}`}
+      aria-current={key && active === key ? "page" : undefined}
+      className={`no-underline ${key && active === key ? "font-semibold text-ink" : "text-muted"}`}
     >
       {label}
     </Link>
@@ -40,6 +41,7 @@ export function SiteHeader({
           {nav("/problemas", t.header.problems, "problemas")}
           {nav("/#api", t.header.api, null)}
           <LangSwitch className="rounded-full border border-line px-2.5 py-1 text-[13px] font-semibold text-muted" />
+          <ThemeToggle label={t.header.theme} />
         </nav>
         {active !== "sumar" && (
           <Link
