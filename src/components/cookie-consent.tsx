@@ -5,7 +5,8 @@ import Script from "next/script";
 import { useState } from "react";
 import { reopenConsent, saveChoice, useConsent } from "@/lib/consent";
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+// Contenedor de Google Tag Manager (es público). GA4 se configura adentro del contenedor.
+const GTM_ID = "GTM-MRW9PFPP";
 
 export function Switch({
   on,
@@ -32,7 +33,7 @@ export function Switch({
   );
 }
 
-/** Aviso de cookies + Google Analytics, que solo se carga si la persona acepta. */
+/** Aviso de cookies + Google Tag Manager (con GA4), que solo se carga si la persona acepta. */
 export function CookieConsent() {
   const { choice, open, ready } = useConsent();
   const [config, setConfig] = useState(false);
@@ -41,15 +42,15 @@ export function CookieConsent() {
 
   return (
     <>
-      {choice === "todas" && GA_ID && (
+      {choice === "todas" && (
         <>
+          <Script id="gtm" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`}
+          </Script>
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+            src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
             strategy="afterInteractive"
           />
-          <Script id="ga" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');`}
-          </Script>
         </>
       )}
       {show && (
