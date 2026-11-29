@@ -10,7 +10,9 @@
     "db:up": "docker compose up -d",
     "db:migrate": "node scripts/migrate.mjs",
     "db:setup": "node scripts/migrate.mjs --seed",
-    "admin:add": "node scripts/add-admin.mjs"
+    "admin:add": "node scripts/add-admin.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "next": "16.4.6",
@@ -26,6 +28,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
