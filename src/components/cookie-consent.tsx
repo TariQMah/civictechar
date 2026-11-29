@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useI18n } from "./i18n-provider";
 import Script from "next/script";
 import { useState } from "react";
 import { reopenConsent, saveChoice, useConsent } from "@/lib/consent";
@@ -39,6 +40,8 @@ export function CookieConsent() {
   const [config, setConfig] = useState(false);
   const [an, setAn] = useState(false);
   const show = ready && (choice === null || open);
+  const { t, href } = useI18n();
+  const c = t.cookies;
 
   return (
     <>
@@ -56,43 +59,42 @@ export function CookieConsent() {
       {show && (
         <div
           role="region"
-          aria-label="Aviso de cookies"
-          className="fixed bottom-6 left-6 z-50 box-border w-[min(440px,calc(100vw-48px))] rounded-[22px] border border-line bg-white p-6 shadow-[0_24px_48px_-20px_rgba(17,24,39,.35)]"
+          aria-label={c.region}
+          className="fixed bottom-6 left-6 z-50 box-border w-[min(440px,calc(100vw-48px))] rounded-[22px] border border-line bg-surface p-6 shadow-[0_24px_48px_-20px_rgba(17,24,39,.35)]"
         >
           <p className="m-0 font-display text-[19px] font-bold tracking-[-0.02em]">
-            ¿Nos dejás medir?
+            {c.title}
           </p>
           <p className="mt-2 text-[15px] leading-[1.55] text-muted">
-            Usamos cookies de analítica para saber qué partes del mapa sirven.
-            Solo se activan si aceptás.{" "}
-            <Link href="/legales#cookies" className="text-ink">
-              Ver cookies
+            {c.text}{" "}
+            <Link href={href("/legales#cookies")} className="text-ink">
+              {c.see}
             </Link>
           </p>
           {config && (
             <div className="mt-4 border-t border-line-soft">
               <div className="flex items-center justify-between gap-4 border-b border-line-soft py-3.5">
                 <div>
-                  <p className="m-0 text-[15px] font-semibold">Necesarias</p>
+                  <p className="m-0 text-[15px] font-semibold">{c.necessary}</p>
                   <p className="mt-0.5 text-sm text-muted">
-                    Hacen funcionar el sitio.
+                    {c.necessaryShort}
                   </p>
                 </div>
                 <span className="flex-none text-[13px] font-semibold text-muted">
-                  Siempre activas
+                  {c.alwaysOn}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4 py-3.5">
                 <div>
-                  <p className="m-0 text-[15px] font-semibold">Analítica</p>
+                  <p className="m-0 text-[15px] font-semibold">{c.analytics}</p>
                   <p className="mt-0.5 text-sm text-muted">
-                    Google Analytics, sin tu IP.
+                    {c.analyticsShort}
                   </p>
                 </div>
                 <Switch
                   on={an}
                   onToggle={() => setAn(!an)}
-                  label="Cookies de analítica"
+                  label={c.analyticsLabel}
                 />
               </div>
             </div>
@@ -101,16 +103,16 @@ export function CookieConsent() {
             <button
               type="button"
               onClick={() => saveChoice("necesarias")}
-              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-white text-[15px] font-semibold text-ink"
+              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-surface text-[15px] font-semibold text-ink"
             >
-              Solo necesarias
+              {c.onlyNecessary}
             </button>
             <button
               type="button"
               onClick={() => saveChoice("todas")}
-              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-ink text-[15px] font-semibold text-white"
+              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-ink text-[15px] font-semibold text-on-ink"
             >
-              Aceptar todas
+              {c.acceptAll}
             </button>
           </div>
           <button
@@ -120,7 +122,7 @@ export function CookieConsent() {
             }
             className="mt-3 cursor-pointer border-0 bg-transparent px-0 py-1.5 text-sm font-medium text-muted underline"
           >
-            {config ? "Guardar mi elección" : "Elegir qué aceptar"}
+            {config ? c.save : c.choose}
           </button>
         </div>
       )}
@@ -133,13 +135,14 @@ export function ReopenConsentButton({
 }: {
   className?: string;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       onClick={reopenConsent}
       className={`cursor-pointer border-0 bg-transparent p-0 text-sm text-muted ${className}`}
     >
-      Configurar cookies
+      {t.cookies.reopen}
     </button>
   );
 }

@@ -3,36 +3,53 @@ import { Kicker } from "@/components/brand";
 import { CookiePrefs } from "@/components/cookie-prefs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { getDict, isLang } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = pageMeta({
-  title: "Términos, privacidad y cookies",
-  description:
-    "Cómo funciona civictech.ar, qué datos juntamos y qué cookies usamos.",
-  path: "/legales",
-});
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/legales">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  const t = getDict(lang);
+  return pageMeta({
+    lang,
+    title: t.meta.legalesTitle,
+    description: t.meta.legalesDescription,
+    path: "/legales",
+  });
+}
 
 // TODO antes de publicar: completar nombre y domicilio (marcados en amarillo) y hacerlo revisar por un abogado.
 
 /** La cookie de sesión de GA4 se llama _ga_ seguido del ID de la propiedad sin el "G-". */
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 const GA_COOKIE = GA_ID ? `_ga_${GA_ID.replace(/^G-/, "")}` : "_ga_*";
-export default function Page() {
+export default async function Page({ params }: PageProps<"/[lang]/legales">) {
+  const { lang } = await params;
+  if (!isLang(lang)) return null;
+  const l = getDict(lang).legal;
   return (
-    <div className="min-h-screen bg-white text-ink">
-      <SiteHeader />
+    <div className="min-h-screen bg-surface text-ink">
+      <SiteHeader lang={lang} />
       <main className="mx-auto max-w-310 px-8 pt-26 pb-32">
-        <Kicker>Legales</Kicker>
+        <Kicker>{l.kicker}</Kicker>
         <h1 className="max-w-[16ch] font-display text-[clamp(40px,6vw,60px)] leading-[0.98] font-bold tracking-[-0.04em]">
-          Términos, privacidad y cookies
+          {l.title}
         </h1>
         <p className="mt-6 max-w-[58ch] text-[19px] leading-[1.65] text-muted">
-          Lo escribimos en criollo para que se entienda. Si algo no queda claro,
-          escribinos a hola@civictech.ar.
+          {l.intro}
         </p>
-        <p className="mt-4 text-[15px] text-muted">
-          Última actualización: 27 de noviembre de 2026
-        </p>
+        <p className="mt-4 text-[15px] text-muted">{l.updated}</p>
+
+        {l.spanishOnly && (
+          <p
+            role="note"
+            className="mt-6 max-w-[64ch] rounded-2xl bg-soft px-5 py-4 text-[15px] leading-[1.6] text-body"
+          >
+            {l.spanishOnly}
+          </p>
+        )}
 
         <div className="legal mt-20 flex flex-col items-start gap-24 min-[900px]:flex-row">
           <nav
@@ -40,12 +57,12 @@ export default function Page() {
             className="flex w-full flex-none flex-col gap-1 text-[15px] min-[900px]:sticky min-[900px]:top-8 min-[900px]:w-55"
           >
             <span className="mb-2 text-[13px] font-semibold text-muted">
-              En esta página
+              {l.onThisPage}
             </span>
             {[
-              ["#privacidad", "Privacidad"],
-              ["#cookies", "Cookies"],
-              ["#terminos", "Términos de uso"],
+              ["#privacidad", l.privacy],
+              ["#cookies", l.cookies],
+              ["#terminos", l.terms],
             ].map(([href, label]) => (
               <a
                 key={href}
@@ -56,7 +73,7 @@ export default function Page() {
               </a>
             ))}
           </nav>
-          <div className="min-w-0 flex-[1_1_640px]">
+          <div lang="es" className="min-w-0 flex-[1_1_640px]">
             <section id="privacidad" aria-labelledby="h-priv">
               <h2
                 id="h-priv"
@@ -411,7 +428,7 @@ export default function Page() {
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter lang={lang} />
     </div>
   );
 }

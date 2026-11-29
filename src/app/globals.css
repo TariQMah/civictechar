@@ -11,6 +11,12 @@
   --color-soft: #f5f6f8;
   --color-accent: #1d4ed8;
   --color-accent-soft: #eef3ff;
+  /* Fondo de página y tarjetas, texto sobre botones oscuros/azules y punto del logo. */
+  --color-surface: #ffffff;
+  --color-on-ink: #ffffff;
+  --color-on-ink-muted: #cbd2dc;
+  --color-on-accent: #ffffff;
+  --color-dot: #1d4ed8;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-grotesk), var(--font-inter), sans-serif;
 }
@@ -21,7 +27,7 @@
   }
 
   body {
-    background: #ffffff;
+    background: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
@@ -50,7 +56,7 @@
     min-height: 50px;
     border: 1.5px solid var(--color-field);
     border-radius: 14px;
-    background: #ffffff;
+    background: var(--color-surface);
     width: 100%;
     box-sizing: border-box;
   }
@@ -321,12 +327,12 @@
   0% {
     opacity: 0;
     transform: translateY(-18px);
-    fill: #e4e7ec;
+    fill: var(--map-r0);
   }
   55% {
     opacity: 1;
     transform: none;
-    fill: #e4e7ec;
+    fill: var(--map-r0);
   }
 }
 
@@ -439,5 +445,191 @@
 @keyframes draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+/* ───── Colores del mapa (cambian con el modo oscuro) ───── */
+:root {
+  --map-r0: #e4e7ec;
+  --map-r1: #bcd0fb;
+  --map-r2: #7ea2f5;
+  --map-r3: #3e6ee8;
+  --map-u0: #d3d9e2;
+  --map-u1: #a3bdf8;
+  --map-u2: #6189f0;
+  --map-u3: #2f5bd3;
+  --map-sel: #1d4ed8;
+  --map-ext1: #aab4c6;
+  --map-ext2: #c4ccda;
+  --map-stroke: #ffffff;
+  color-scheme: light;
+}
+
+.map-prov,
+.map-lift {
+  stroke: var(--map-stroke);
+}
+
+.map-caba {
+  stroke-width: 2px;
+}
+
+.map-r0 {
+  fill: var(--map-r0);
+}
+.map-r1 {
+  fill: var(--map-r1);
+}
+.map-r2 {
+  fill: var(--map-r2);
+}
+.map-r3 {
+  fill: var(--map-r3);
+}
+.map-u0 {
+  fill: var(--map-u0);
+}
+.map-u1 {
+  fill: var(--map-u1);
+}
+.map-u2 {
+  fill: var(--map-u2);
+}
+.map-u3 {
+  fill: var(--map-u3);
+}
+.map-sel {
+  fill: var(--map-sel);
+}
+.map-ext1 {
+  fill: var(--map-ext1);
+  stroke: var(--map-ext1);
+}
+.map-ext2 {
+  fill: var(--map-ext2);
+  stroke: var(--map-ext2);
+}
+.swatch-r0 {
+  background: var(--map-r0);
+}
+.swatch-r1 {
+  background: var(--map-r1);
+}
+.swatch-r2 {
+  background: var(--map-r2);
+}
+.swatch-r3 {
+  background: var(--map-r3);
+}
+
+/* ───── Modo oscuro: sigue la preferencia del sistema. El panel (.light) queda siempre claro. ───── */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --color-ink: #eef0f4;
+    --color-body: #cdd2db;
+    --color-muted: #a6aebb;
+    --color-faint: #8d96a5;
+    --color-line: #2b3242;
+    --color-line-soft: #222937;
+    --color-field: #3b4354;
+    --color-soft: #151a24;
+    --color-surface: #0c1017;
+    --color-accent: #5b93ff;
+    --color-accent-soft: #15223d;
+    --color-on-ink: #0c1017;
+    --color-on-ink-muted: #3b4354;
+    --color-on-accent: #0b1220;
+    --color-dot: #5b93ff;
+
+    --map-r0: #262e3d;
+    --map-r1: #1f3a74;
+    --map-r2: #2d57b6;
+    --map-r3: #4479ea;
+    --map-u0: #303a4d;
+    --map-u1: #27478c;
+    --map-u2: #3866cc;
+    --map-u3: #568af6;
+    --map-sel: #8db4ff;
+    --map-ext1: #05070b;
+    --map-ext2: #0a0d14;
+    --map-stroke: #0c1017;
+  }
+
+  :root:not(.light) .card-hover:hover {
+    border-color: #3b4354;
+    box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* ───── Punto del logo "en vivo" ───── */
+@media (prefers-reduced-motion: no-preference) {
+  .logo-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logo-ping 4.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* ───── Footer: la palabra gigante sube letra por letra ───── */
+  .footer-pre .footer-char,
+  .footer-pre .footer-dot {
+    opacity: 0;
+  }
+
+  .footer-in .footer-char {
+    animation: footer-char 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  .footer-in .footer-dot {
+    animation:
+      footer-dot-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards,
+      footer-dot-beat 0.9s ease 1.05s;
+    animation-delay: calc(var(--i) * 45ms), 1.05s;
+  }
+
+  /* Menú de compartir */
+  .share-menu {
+    animation: chip-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: bottom left;
+  }
+}
+
+@keyframes logo-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  25%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes footer-char {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em);
+  }
+}
+
+@keyframes footer-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes footer-dot-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.45);
+  }
+  60% {
+    transform: scale(0.92);
   }
 }

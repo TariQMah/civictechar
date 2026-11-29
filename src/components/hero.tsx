@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { type Lang, i18n } from "@/lib/i18n";
 import { CountUp } from "./count-up";
 
 /** Ciudades con proyectos en el mapa. La última repite la primera para que el loop no salte. */
@@ -34,20 +35,21 @@ function Stats({ items }: { items: Stat[] }) {
   );
 }
 
-function Actions() {
+function Actions({ lang }: { lang: Lang }) {
+  const { t, href } = i18n(lang);
   return (
     <div className="mt-10 flex flex-wrap gap-3">
       <Link
         href="#mapa"
-        className="rounded-full bg-accent px-6.5 py-4.25 text-[17px] font-semibold text-white no-underline hover:text-white"
+        className="rounded-full bg-accent px-6.5 py-4.25 text-[17px] font-semibold text-on-accent no-underline hover:text-on-accent"
       >
-        Explorar el mapa →
+        {t.hero.explore}
       </Link>
       <Link
-        href="/sumar"
+        href={href("/sumar")}
         className="rounded-full border-[1.5px] border-ink px-6 py-[15.5px] text-[17px] font-semibold text-ink no-underline"
       >
-        Sumá un proyecto
+        {t.common.sumarCta}
       </Link>
     </div>
   );
@@ -58,24 +60,25 @@ const h1 =
 
 /** Hero de la home: tipografía grande y la ciudad que va rotando. */
 export function HeroNational({
+  lang,
   total,
   provsWith,
   national,
 }: {
+  lang: Lang;
   total: number;
   provsWith: number;
   national: number;
 }) {
+  const { t } = i18n(lang);
   return (
     <section id="top" className="mx-auto max-w-310 px-8 pt-26 pb-24">
-      <p className="mb-7 text-[15px] font-medium text-muted">
-        El mapa de la tecnología cívica argentina
-      </p>
-      <h1 className={h1} aria-label="Lo que la gente construye para tu ciudad">
+      <p className="mb-7 text-[15px] font-medium text-muted">{t.hero.kicker}</p>
+      <h1 className={h1} aria-label={t.hero.titleLabel}>
         <span aria-hidden="true">
-          Lo que la gente
+          {t.hero.titleA}
           <br />
-          construye para
+          {t.hero.titleB}
           <br />
         </span>
         <span aria-hidden="true" className="hero-roll text-accent">
@@ -86,10 +89,10 @@ export function HeroNational({
           </span>
         </span>
       </h1>
-      <Actions />
+      <Actions lang={lang} />
       <Stats
         items={[
-          { value: <CountUp to={total} />, label: "proyectos en el mapa" },
+          { value: <CountUp to={total} />, label: t.hero.statProjects },
           {
             value: (
               <>
@@ -97,11 +100,11 @@ export function HeroNational({
                 <span className="text-[#9ca3af]">/24</span>
               </>
             ),
-            label: "provincias con proyectos",
+            label: t.hero.statProvinces,
           },
           {
             value: <CountUp to={national} />,
-            label: "para participar desde todo el país",
+            label: t.hero.statNational,
           },
         ]}
       />
@@ -111,39 +114,43 @@ export function HeroNational({
 
 /** Misma estética para /provincia/[id], con la provincia fija en lugar de la ciudad que rota. */
 export function HeroProvince({
+  lang,
   name,
   count,
   national,
+  share,
 }: {
+  lang: Lang;
   name: string;
   count: number;
   national: number;
+  share?: React.ReactNode;
 }) {
+  const { t } = i18n(lang);
   return (
     <section id="top" className="mx-auto max-w-310 px-8 pt-26 pb-24">
-      <p className="mb-7 text-[15px] font-medium text-muted">
-        El mapa de la tecnología cívica argentina
-      </p>
+      <p className="mb-7 text-[15px] font-medium text-muted">{t.hero.kicker}</p>
       <h1 className={h1}>
-        Tecnología cívica
+        {t.hero.provTitleA}
         <br />
-        en <span className="text-accent">{name}.</span>
+        {t.hero.provTitleB} <span className="text-accent">{name}.</span>
       </h1>
       <p className="mt-8 max-w-[56ch] text-[19px] leading-[1.65] text-muted">
-        {count > 0
-          ? `Mapas, alertas, archivos y herramientas hechas por vecinos, organizaciones, universidades y gobiernos de ${name}. Filtralos por tema o por quién los hace.`
-          : `Todavía no tenemos proyectos de ${name} en el mapa. Si conocés un mapa, una alerta o una herramienta hecha para la provincia, sumala.`}
+        {count > 0 ? t.hero.provText(name) : t.hero.provEmpty(name)}
       </p>
-      <Actions />
+      <div className="flex flex-wrap items-end gap-3">
+        <Actions lang={lang} />
+        {share}
+      </div>
       <Stats
         items={[
           {
             value: <CountUp to={count} />,
-            label: `${count === 1 ? "proyecto" : "proyectos"} en ${name}`,
+            label: t.hero.provStat(count, name),
           },
           {
             value: <CountUp to={national} />,
-            label: "para participar desde todo el país",
+            label: t.hero.statNational,
           },
         ]}
       />

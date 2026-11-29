@@ -42,11 +42,14 @@ cp .env.example .env.local
 | `/provincia/[id]`       | La home con la provincia elegida, con título y descripción propios para Google          |
 | `/sumar`                | Formulario para sumar un proyecto (queda pendiente de moderación)                       |
 | `/problemas`            | Problemas sin resolver: votar, "Yo lo encaro", contar uno nuevo                         |
+| `/proyecto-del-mes`     | Archivo con todos los proyectos del mes, del más nuevo al más viejo                     |
 | `/legales`              | Privacidad, cookies y términos                                                          |
 | `/admin`                | Panel de moderación (login por link mágico, solo admins)                                |
 | `/newsletter/baja`      | Baja del newsletter (link que va en cada mail)                                          |
 | `/api/proyectos`        | API pública en JSON (`/api/proyectos.json` también anda). Filtro: `?provincia=santa-fe` |
 | `/api/cron/check-links` | Robot semanal que revisa los links (Vercel Cron, ver `vercel.json`)                     |
+
+Todas las páginas públicas existen también en inglés bajo `/en` (`/en/sumar`, `/en/provincia/jujuy`, etc.).
 
 ## Cómo está armado
 
@@ -57,10 +60,16 @@ cp .env.example .env.local
 - `src/lib/auth.ts`: login del panel. Tokens de un solo uso que vencen a los 15 minutos, sesiones de 30 días en cookie `httpOnly`. En la base solo se guardan hashes.
 - `src/lib/email.ts`: mails con Brevo (por HTTP, sin dependencias). Sin clave, los muestra en la terminal.
 - `src/app/admin/`: panel de moderación. Al publicar o rechazar un proyecto le avisa por mail a quien lo mandó.
-- `src/proxy.ts`: si no hay cookie de sesión, `/admin` manda al login (en Next 16 `middleware` se llama `proxy`).
+- **Idiomas**: las páginas públicas viven en `src/app/[lang]`. `src/proxy.ts` reescribe las rutas sin prefijo a `/es` (la URL no cambia) y redirige `/es/...` a la versión sin prefijo. Los textos están en `src/lib/dict/es.ts` y `en.ts` (TypeScript avisa si a `en.ts` le falta una clave). Las páginas del servidor usan `i18n(lang)`, los componentes del cliente `useI18n()`. Las descripciones de los proyectos quedan en castellano; los tipos, estados y temas conocidos se traducen. Cada página declara su versión en el otro idioma (`hreflang`) y el sitemap lista las dos.
+- `src/proxy.ts`: además, si no hay cookie de sesión, `/admin` manda al login (en Next 16 `middleware` se llama `proxy`). El panel tiene su propio layout raíz: siempre en castellano y en modo claro.
+- **Modo oscuro**: sigue la preferencia del sistema. Los colores son variables en `globals.css` (`--color-*` y `--map-*`); en oscuro se invierten tinta y fondo, así que los botones `bg-ink` usan `text-on-ink` y los `bg-accent`, `text-on-accent`.
 - `src/lib/consent.ts` y `src/components/cookie-consent.tsx`: aviso de cookies. Google Analytics solo se carga cuando la persona acepta, y si después lo desactiva se borran las cookies `_ga`.
 - Las fuentes (Inter y Space Grotesk) están alojadas en el sitio, así no hay pedidos a Google Fonts.
 - Votos y "Me sirvió" usan un id anónimo guardado en `localStorage` (`ct_votos`).
+
+## Actualizar la base
+
+Si ya tenías la base creada, corré `npm run db:migrate`: la migración `0002_lang.sql` guarda el idioma de quien suma un proyecto o se suscribe, para escribirle en ese idioma.
 
 ## Antes de publicar
 

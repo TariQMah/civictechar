@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { saveChoice, useConsent } from "@/lib/consent";
 import { Switch } from "./cookie-consent";
+import { useI18n } from "./i18n-provider";
 
 /** Panel de la página de cookies para cambiar la elección. */
 export function CookiePrefs() {
+  const c = useI18n().t.cookies;
   const { choice, ready } = useConsent();
   const [draft, setDraft] = useState<boolean | null>(null);
   const [saved, setSaved] = useState(false);
@@ -16,21 +18,17 @@ export function CookiePrefs() {
       <div className="max-w-160 rounded-[20px] border-[1.5px] border-line px-6 py-2">
         <div className="flex items-center justify-between gap-5 border-b border-line-soft py-4.5">
           <div>
-            <p className="m-0! font-semibold text-ink!">Necesarias</p>
-            <p className="mt-0.5! mb-0! text-[15px]!">
-              Hacen funcionar el sitio. No se pueden apagar.
-            </p>
+            <p className="m-0! font-semibold text-ink!">{c.necessary}</p>
+            <p className="mt-0.5! mb-0! text-[15px]!">{c.necessaryLong}</p>
           </div>
           <span className="flex-none text-sm font-semibold text-muted">
-            Siempre activas
+            {c.alwaysOn}
           </span>
         </div>
         <div className="flex items-center justify-between gap-5 py-4.5">
           <div>
-            <p className="m-0! font-semibold text-ink!">Analítica</p>
-            <p className="mt-0.5! mb-0! text-[15px]!">
-              Nos ayuda a saber qué partes del mapa sirven.
-            </p>
+            <p className="m-0! font-semibold text-ink!">{c.analytics}</p>
+            <p className="mt-0.5! mb-0! text-[15px]!">{c.analyticsLong}</p>
           </div>
           <Switch
             on={ready && an}
@@ -38,7 +36,7 @@ export function CookiePrefs() {
               setDraft(!an);
               setSaved(false);
             }}
-            label="Cookies de analítica"
+            label={c.analyticsLabel}
           />
         </div>
       </div>
@@ -49,16 +47,16 @@ export function CookiePrefs() {
             saveChoice(an ? "todas" : "necesarias");
             setSaved(true);
           }}
-          className="min-h-12 cursor-pointer rounded-full border-0 bg-ink px-6 text-[15px] font-semibold text-white"
+          className="min-h-12 cursor-pointer rounded-full border-0 bg-ink px-6 text-[15px] font-semibold text-on-ink"
         >
-          Guardar mi elección
+          {c.save}
         </button>
         {saved && (
           <span
             role="status"
             className="text-[15px] font-medium text-[#166534]"
           >
-            ✓ Guardado: {an ? "necesarias y analítica." : "solo necesarias."}
+            {c.saved} {an ? c.savedAll : c.savedNecessary}
           </span>
         )}
       </div>

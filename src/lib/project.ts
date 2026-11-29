@@ -25,13 +25,17 @@ export const placeOf = (p: Project) =>
     ? null
     : p.place;
 
-/** "Rosario, Santa Fe", "Santa Fe" o "la Argentina". */
-export const whereOf = (p: Project, provName?: string) => {
+/** "Rosario, Santa Fe", "Santa Fe" o "la Argentina" (o el nombre del país en el idioma que se pase). */
+export const whereOf = (
+  p: Project,
+  provName?: string,
+  country = "la Argentina",
+) => {
   const place = placeOf(p);
-  if (p.is_national && !provName) return "la Argentina";
+  if (p.is_national && !provName) return country;
   return place && provName && place !== provName
     ? `${place}, ${provName}`
-    : (place ?? provName ?? "la Argentina");
+    : (place ?? provName ?? country);
 };
 
 /** Corta un texto en la última palabra entera antes de `n` caracteres. */

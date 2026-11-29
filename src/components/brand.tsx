@@ -1,9 +1,15 @@
+/**
+ * Ícono del arco. Los colores salen de variables CSS para que se adapte al modo oscuro.
+ * `live`: el punto azul late cada tanto, como un indicador "en vivo" (se apaga con "reducir movimiento").
+ */
 export function LogoMark({
   size = 30,
   inverted = false,
+  live = false,
 }: {
   size?: number;
   inverted?: boolean;
+  live?: boolean;
 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 30 30" aria-hidden="true">
@@ -11,17 +17,26 @@ export function LogoMark({
         width="30"
         height="30"
         rx="9"
-        fill={inverted ? "#ffffff" : "#111827"}
+        fill={inverted ? "var(--color-surface)" : "var(--color-ink)"}
       />
       <path
         d="M9 21c2-6 4-10 6-12 2 2 4 6 6 12"
         fill="none"
-        stroke={inverted ? "#111827" : "#ffffff"}
+        stroke={inverted ? "var(--color-ink)" : "var(--color-surface)"}
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="15" cy="9" r="2.6" fill="#1d4ed8" />
+      {live && (
+        <circle
+          className="logo-ping"
+          cx="15"
+          cy="9"
+          r="2.6"
+          fill="var(--color-dot)"
+        />
+      )}
+      <circle cx="15" cy="9" r="2.6" fill="var(--color-dot)" />
     </svg>
   );
 }
@@ -32,7 +47,7 @@ export function Wordmark({ dot = 6 }: { dot?: number }) {
     <span>
       civictech
       <span
-        className="mx-px inline-block rounded-full bg-accent align-middle"
+        className="mx-px inline-block rounded-full bg-dot align-middle"
         style={{ width: dot, height: dot }}
       />
       ar

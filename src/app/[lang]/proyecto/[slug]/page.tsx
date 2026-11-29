@@ -6,7 +6,18 @@ import { SiteHeader } from "@/components/site-header";
 import { getProjects } from "@/lib/data";
 import { clip, loadProject, placeOf, whereOf } from "@/lib/project";
 import { JsonLd, SITE, pageMeta } from "@/lib/seo";
-import { ESTADOS, TIPOS, shortMonth } from "@/lib/types";
+import {
+  HTML_LANG,
+  estadoLabel,
+  getDict,
+  helpLabel,
+  isLang,
+  lp,
+  shortMonthL,
+  temaLabel,
+  tipoLabel,
+} from "@/lib/i18n";
+import { ESTADOS, TIPOS } from "@/lib/types";
 
 // Se espera `params` fuera de <Suspense> a propósito: así un slug que no existe devuelve un 404 de verdad (y no un
 // 200 con el contenido de "no encontrado"), y los proyectos aprobados después se generan completos en la primera
@@ -20,21 +31,23 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/proyecto/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
+}: PageProps<"/[lang]/proyecto/[slug]">): Promise<Metadata> {
+  const { slug, lang } = await params;
+  if (!isLang(lang)) return {};
+  const tr = getDict(lang);
   const data = await loadProject(slug);
   if (!data) return {};
   const { p, prov } = data;
+  const country = tr.common.theArgentina;
   const where =
-    p.is_national && !prov
-      ? "la Argentina"
-      : (placeOf(p) ?? prov?.name ?? "la Argentina");
+    p.is_national && !prov ? country : (placeOf(p) ?? prov?.name ?? country);
   const description = p.description
     ? clip(p.description)
-    : `${p.name}: proyecto de tecnología cívica de ${whereOf(p, prov?.name)}.`;
+    : tr.project.metaFallback(p.name, whereOf(p, prov?.name, country));
   return {
     ...pageMeta({
-      title: `${p.name}, tecnología cívica en ${where}`,
+      lang,
+      title: tr.project.metaTitle(p.name, where),
       description,
       path: `/proyecto/${p.slug}`,
       ownImage: true,
@@ -44,16 +57,22 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
-  const { slug } = await params;
+export default async function Page({
+  params,
+}: PageProps<"/[lang]/proyecto/[slug]">) {
+  const { slug, lang } = await params;
+  if (!isLang(lang)) notFound();
+  const tr = getDict(lang);
+  const pj = tr.project;
+  const href = (path: string) => lp(lang, path);
   const data = await loadProject(slug);
   if (!data) notFound();
   const { p, prov, projects } = data;
   const t = p.tipo
     ? TIPOS[p.tipo]
     : { ink: "#374151", tint: "#f3f4f6", dot: "#9ca3af" };
-  const where = whereOf(p, prov?.name);
-  const url = `${SITE}/proyecto/${p.slug}`;
+  const where = whereOf(p, prov?.name, tr.common.theArgentina);
+  const url = `${SITE}${href(`/proyecto/${p.slug}`)}`;
 
   // Otros proyectos del mismo lugar; si es nacional, del mismo tema. Primero los que tienen descripción.
   const related = projects
@@ -71,40 +90,44 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
     ...(prov
       ? [
           [
-            "Provincia",
-            <Link key="p" href={`/provincia/${prov.id}`}>
+            pj.province,
+            <Link key="p" href={href(`/provincia/${prov.id}`)}>
               {prov.name}
             </Link>,
           ] as [string, React.ReactNode],
         ]
       : []),
     ...(placeOf(p) && placeOf(p) !== prov?.name
-      ? [["Lugar", placeOf(p)] as [string, React.ReactNode]]
+      ? [[pj.place, placeOf(p)] as [string, React.ReactNode]]
       : []),
     ...(p.is_national
-      ? [["Alcance", "Todo el país"] as [string, React.ReactNode]]
+      ? [[pj.scope, pj.wholeCountry] as [string, React.ReactNode]]
       : []),
-    ...(p.tema ? [["Tema", p.tema] as [string, React.ReactNode]] : []),
-    ...(p.tipo ? [["Quién lo hace", p.tipo] as [string, React.ReactNode]] : []),
-    ...(p.maker ? [["Hecho por", p.maker] as [string, React.ReactNode]] : []),
+    ...(p.tema
+      ? [[pj.tema, temaLabel(lang, p.tema)] as [string, React.ReactNode]]
+      : []),
+    ...(p.tipo
+      ? [[pj.who, tipoLabel(lang, p.tipo)] as [string, React.ReactNode]]
+      : []),
+    ...(p.maker ? [[pj.maker, p.maker] as [string, React.ReactNode]] : []),
     [
-      "Estado",
+      pj.status,
       p.reviewed_on
-        ? `${p.status} · revisado ${shortMonth(p.reviewed_on)}`
-        : p.status,
+        ? `${estadoLabel(lang, p.status)} · ${tr.common.reviewed} ${shortMonthL(lang, p.reviewed_on)}`
+        : estadoLabel(lang, p.status),
     ],
   ];
 
   const crumbs = [
-    { name: "civictech.ar", item: SITE },
+    { name: "civictech.ar", item: `${SITE}${href("/")}` },
     ...(prov
-      ? [{ name: prov.name, item: `${SITE}/provincia/${prov.id}` }]
+      ? [{ name: prov.name, item: `${SITE}${href(`/provincia/${prov.id}`)}` }]
       : []),
     { name: p.name, item: url },
   ];
 
   return (
-    <div className="min-h-screen bg-white text-ink">
+    <div className="min-h-screen bg-surface text-ink">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -122,7 +145,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
               "@id": url,
               url,
               name: p.name,
-              inLanguage: "es-AR",
+              inLanguage: HTML_LANG[lang],
               isPartOf: { "@id": `${SITE}/#web` },
               mainEntity: {
                 "@type": "CreativeWork",
@@ -132,7 +155,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
                 ...(p.maker && {
                   creator: { "@type": "Organization", name: p.maker },
                 }),
-                ...(p.tema && { keywords: [p.tema, "tecnología cívica"] }),
+                ...(p.tema && { keywords: [p.tema, pj.keyword] }),
                 spatialCoverage: {
                   "@type": "Place",
                   name: where,
@@ -147,20 +170,20 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
           ],
         }}
       />
-      <SiteHeader />
+      <SiteHeader lang={lang} />
       <main className="mx-auto max-w-310 px-8 pt-16 pb-32">
-        <nav aria-label="Estás en" className="text-sm text-muted">
+        <nav aria-label={pj.crumbsLabel} className="text-sm text-muted">
           <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0">
             <li>
-              <Link href="/" className="text-muted no-underline">
-                Inicio
+              <Link href={href("/")} className="text-muted no-underline">
+                {pj.home}
               </Link>
             </li>
             {prov && (
               <li className="flex items-center gap-2">
                 <span aria-hidden="true">›</span>
                 <Link
-                  href={`/provincia/${prov.id}`}
+                  href={href(`/provincia/${prov.id}`)}
                   className="text-muted no-underline"
                 >
                   {prov.name}
@@ -183,7 +206,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
                 className="rounded-full px-2.5 py-1.25 text-xs font-semibold"
                 style={{ color: t.ink, background: t.tint }}
               >
-                {p.tipo ?? "Sin clasificar"}
+                {tipoLabel(lang, p.tipo)}
               </span>
               <span className="text-sm text-muted">{where}</span>
             </div>
@@ -191,8 +214,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
               {p.name}
             </h1>
             <p className="mt-6 max-w-[58ch] text-[19px] leading-[1.65] text-muted">
-              {p.description ??
-                "Todavía no tenemos una descripción de este proyecto. Si lo conocés, contanos de qué se trata."}
+              {p.description ?? pj.noDescription}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-1.5">
@@ -201,16 +223,16 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
                   className="size-1.75 rounded-full"
                   style={{ background: ESTADOS[p.status] }}
                 />
-                {p.status}
+                {estadoLabel(lang, p.status)}
               </span>
               {p.repo_url && (
-                <span className="rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold">
-                  Código abierto
+                <span className="rounded-full bg-soft px-2.25 py-1 text-xs font-semibold">
+                  {tr.common.openSource}
                 </span>
               )}
               {p.open_data && (
-                <span className="rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold">
-                  Datos públicos
+                <span className="rounded-full bg-soft px-2.25 py-1 text-xs font-semibold">
+                  {tr.common.openData}
                 </span>
               )}
             </div>
@@ -220,9 +242,10 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
                 {p.url && (
                   <a
                     href={p.url}
-                    className="arrow-link rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-white no-underline hover:text-white"
+                    className="arrow-link rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-on-ink no-underline hover:text-on-ink"
                   >
-                    Visitar {p.name} <span className="arrow">↗</span>
+                    {tr.common.visitNamed(p.name)}{" "}
+                    <span className="arrow">↗</span>
                   </a>
                 )}
                 {p.repo_url && (
@@ -230,7 +253,7 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
                     href={p.repo_url}
                     className="rounded-full border-[1.5px] border-ink px-5 py-3 text-[15px] font-semibold text-ink no-underline"
                   >
-                    Ver el código ↗
+                    {pj.seeCode}
                   </a>
                 )}
               </div>
@@ -238,11 +261,9 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
 
             {p.help_wanted.length > 0 && (
               <div className="mt-10 max-w-[58ch] rounded-[18px] bg-accent-soft px-6 py-5 text-[15px] leading-[1.6]">
-                <b className="font-semibold">Buscan ayuda con:</b>{" "}
-                {p.help_wanted.join(", ")}.{" "}
-                {p.url
-                  ? "Escribiles desde su sitio."
-                  : "Escribinos y te ponemos en contacto."}
+                <b className="font-semibold">{pj.helpWith}</b>{" "}
+                {p.help_wanted.map((h) => helpLabel(lang, h)).join(", ")}.{" "}
+                {p.url ? pj.helpViaSite : pj.helpViaUs}
               </div>
             )}
           </div>
@@ -260,14 +281,14 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
               ))}
             </dl>
             <p className="mt-5 px-1 text-sm leading-[1.6] text-muted">
-              ¿Sos parte de este proyecto o ves un dato mal?{" "}
+              {pj.fixA}{" "}
               <a
-                href={`mailto:hola@civictech.ar?subject=${encodeURIComponent(`Corrección: ${p.name}`)}`}
+                href={`mailto:hola@civictech.ar?subject=${encodeURIComponent(pj.fixSubject(p.name))}`}
                 className="text-ink"
               >
-                Escribinos
+                {pj.fixLink}
               </a>{" "}
-              y lo corregimos.
+              {pj.fixB}
             </p>
           </aside>
         </div>
@@ -281,15 +302,13 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
               id="h-rel"
               className="font-display text-[32px] leading-[1.05] font-bold tracking-[-0.03em]"
             >
-              {prov
-                ? `Más tecnología cívica en ${prov.name}`
-                : "Más proyectos de alcance nacional"}
+              {prov ? pj.moreIn(prov.name) : pj.moreNational}
             </h2>
             <ul className="m-0 mt-8 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
               {related.map((r) => (
                 <li key={r.id}>
                   <Link
-                    href={`/proyecto/${r.slug}`}
+                    href={href(`/proyecto/${r.slug}`)}
                     className="card-hover flex h-full flex-col gap-2 rounded-3xl border border-line p-6 no-underline"
                   >
                     <span className="font-display text-lg leading-[1.2] font-bold text-ink">
@@ -301,7 +320,9 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
                       </span>
                     )}
                     <span className="mt-auto pt-1 text-[13px] text-muted">
-                      {[r.tema, r.place].filter(Boolean).join(" · ")}
+                      {[temaLabel(lang, r.tema), r.place]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </Link>
                 </li>
@@ -309,16 +330,16 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
             </ul>
             {prov && (
               <Link
-                href={`/provincia/${prov.id}`}
+                href={href(`/provincia/${prov.id}`)}
                 className="mt-8 inline-flex text-[15px] font-semibold"
               >
-                Ver todos los proyectos de {prov.name} →
+                {pj.allIn(prov.name)}
               </Link>
             )}
           </section>
         )}
       </main>
-      <SiteFooter />
+      <SiteFooter lang={lang} />
     </div>
   );
 }

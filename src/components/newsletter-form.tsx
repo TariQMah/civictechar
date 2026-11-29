@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { subscribeNewsletter } from "@/app/actions";
+import { useI18n } from "./i18n-provider";
 import { Turnstile, turnstileToken } from "./turnstile";
 
 export function NewsletterForm() {
+  const { lang, t, href } = useI18n();
+  const n = t.newsletter;
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -13,9 +16,9 @@ export function NewsletterForm() {
 
   if (done)
     return (
-      <div className="flex min-w-0 flex-[0_1_380px] flex-col gap-3 rounded-3xl bg-white p-7">
+      <div className="flex min-w-0 flex-[0_1_380px] flex-col gap-3 rounded-3xl bg-surface p-7">
         <p role="status" className="m-0 font-display text-xl font-bold">
-          ¡Listo! El mes que viene te llega el próximo.
+          {n.done}
         </p>
       </div>
     );
@@ -27,19 +30,19 @@ export function NewsletterForm() {
         e.preventDefault();
         const token = turnstileToken(e.currentTarget);
         start(async () => {
-          const r = await subscribeNewsletter(email, token);
+          const r = await subscribeNewsletter(email, token, lang);
           if (r.ok) setDone(true);
           else setError(r.error);
         });
       }}
-      className="flex min-w-0 flex-[0_1_380px] flex-col gap-3 rounded-3xl bg-white p-7"
+      className="flex min-w-0 flex-[0_1_380px] flex-col gap-3 rounded-3xl bg-surface p-7"
     >
       <label className="flex flex-col gap-2 text-[15px] font-semibold text-ink">
-        Un proyecto por mes, en tu mail
+        {n.label}
         <span className="text-sm font-normal text-muted">
-          Sin spam. Cortás cuando quieras.{" "}
-          <Link href="/legales#privacidad" className="text-muted">
-            Privacidad
+          {n.hint}{" "}
+          <Link href={href("/legales#privacidad")} className="text-muted">
+            {n.privacy}
           </Link>
         </span>
         <input
@@ -49,7 +52,7 @@ export function NewsletterForm() {
             setEmail(e.target.value);
             setError("");
           }}
-          placeholder="vos@mail.com"
+          placeholder={n.placeholder}
           className="field min-h-12! font-normal"
         />
       </label>
@@ -57,9 +60,9 @@ export function NewsletterForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 cursor-pointer rounded-full border-0 bg-accent text-[15px] font-semibold text-white disabled:opacity-60"
+        className="min-h-12 cursor-pointer rounded-full border-0 bg-accent text-[15px] font-semibold text-on-accent disabled:opacity-60"
       >
-        {pending ? "Suscribiendo…" : "Suscribirme"}
+        {pending ? n.sending : n.submit}
       </button>
       {error && (
         <span role="alert" className="text-sm text-[#991b1b]">

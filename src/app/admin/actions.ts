@@ -111,8 +111,9 @@ export async function decide(
   let notified = false;
   if (entity === "project" && EMAIL_ENABLED) {
     const [row] = await db()`
-      select s.email::text as email, s.name, p.name as project,
-             coalesce(case when p.is_national then 'todo el país' end, pr.name) as place
+      select s.email::text as email, s.name, s.lang, p.name as project,
+             coalesce(case when p.is_national then
+               (case when s.lang = 'en' then 'all of Argentina' else 'todo el país' end) end, pr.name) as place
       from project_submissions s
       join projects p on p.id = s.project_id
       left join provinces pr on pr.id = p.province_id
@@ -120,8 +121,8 @@ export async function decide(
     if (row) {
       const m =
         action === "publicado"
-          ? mails.published(row.name, row.project, row.place)
-          : mails.rejected(row.name, row.project, note!);
+          ? mails.published(row.name, row.project, row.place, row.lang)
+          : mails.rejected(row.name, row.project, note!, row.lang);
       notified = await sendEmail(row.email, m.subject, m.text);
       if (notified)
         await db()`update project_submissions set notified_at = now() where project_id = ${id}::uuid`;

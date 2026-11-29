@@ -1,5 +1,15 @@
+"use client";
+
 import Link from "next/link";
-import { ESTADOS, type Project, TIPOS, shortMonth } from "@/lib/types";
+import {
+  estadoLabel,
+  helpLabel,
+  shortMonthL,
+  temaLabel,
+  tipoLabel,
+} from "@/lib/i18n";
+import { ESTADOS, type Project, TIPOS } from "@/lib/types";
+import { useI18n } from "./i18n-provider";
 
 const DB_ICON = (
   <svg
@@ -30,23 +40,24 @@ export function ProjectCard({
   onLike: () => void;
   onPickMaker?: () => void;
 }) {
+  const { lang, t: tr, href } = useI18n();
   const t = p.tipo
     ? TIPOS[p.tipo]
     : { ink: "#374151", tint: "#f3f4f6", dot: "#9ca3af" };
   return (
-    <article className="card-hover flex flex-col gap-3 rounded-3xl border border-line bg-white p-7">
+    <article className="card-hover flex flex-col gap-3 rounded-3xl border border-line bg-surface p-7">
       <div className="flex items-center justify-between gap-2.5">
         <span
           className="rounded-full px-2.5 py-1.25 text-xs font-semibold whitespace-nowrap"
           style={{ color: t.ink, background: t.tint }}
         >
-          {p.tipo ?? "Sin clasificar"}
+          {tipoLabel(lang, p.tipo)}
         </span>
         <span className="truncate text-xs text-muted">{p.place}</span>
       </div>
       <h3 className="mt-1 font-display text-[21px] leading-[1.15] font-bold tracking-[-0.02em]">
         <Link
-          href={`/proyecto/${p.slug}`}
+          href={href(`/proyecto/${p.slug}`)}
           className="text-ink no-underline hover:underline"
         >
           {p.name}
@@ -62,13 +73,13 @@ export function ProjectCard({
             style={{ background: ESTADOS[p.status] }}
           />
           {p.reviewed_on
-            ? `${p.status} · revisado ${shortMonth(p.reviewed_on)}`
-            : p.status}
+            ? `${estadoLabel(lang, p.status)} · ${tr.common.reviewed} ${shortMonthL(lang, p.reviewed_on)}`
+            : estadoLabel(lang, p.status)}
         </span>
         {p.repo_url && (
           <a
             href={p.repo_url}
-            className="inline-flex items-center gap-1.25 rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold text-ink no-underline"
+            className="inline-flex items-center gap-1.25 rounded-full bg-soft px-2.25 py-1 text-xs font-semibold text-ink no-underline"
           >
             <svg
               width="12"
@@ -83,25 +94,25 @@ export function ProjectCard({
             >
               <path d="m8 8-4 4 4 4M16 8l4 4-4 4" />
             </svg>
-            Código abierto
+            {tr.common.openSource}
           </a>
         )}
         {p.open_data && (
-          <span className="inline-flex items-center gap-1.25 rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-semibold text-ink">
+          <span className="inline-flex items-center gap-1.25 rounded-full bg-soft px-2.25 py-1 text-xs font-semibold text-ink">
             {DB_ICON}
-            Datos públicos
+            {tr.common.openData}
           </span>
         )}
       </div>
       {p.help_wanted.length > 0 && (
         <div className="flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2.5 text-[13px] text-ink">
-          <b className="font-semibold">Buscan ayuda:</b>{" "}
-          {p.help_wanted.join(", ")}
+          <b className="font-semibold">{tr.common.helpWanted}</b>{" "}
+          {p.help_wanted.map((h) => helpLabel(lang, h)).join(", ")}
         </div>
       )}
-      <div className="mt-1 flex min-h-6 items-center justify-between gap-2.5 border-t border-[#f0f1f3] pt-3">
+      <div className="mt-1 flex min-h-6 items-center justify-between gap-2.5 border-t border-line-soft pt-3">
         <span className="min-w-0 text-[13px] text-muted">
-          {p.tema}
+          {temaLabel(lang, p.tema)}
           {p.maker && (
             <>
               {" · "}
@@ -109,7 +120,7 @@ export function ProjectCard({
                 <button
                   type="button"
                   onClick={onPickMaker}
-                  title="Ver todos sus proyectos"
+                  title={tr.explorer.seeMakerProjects}
                   className="cursor-pointer border-0 bg-transparent p-0 text-left text-[13px] text-ink underline underline-offset-2"
                 >
                   {p.maker}
@@ -125,11 +136,11 @@ export function ProjectCard({
             type="button"
             onClick={onLike}
             aria-pressed={liked}
-            aria-label="Me sirvió"
+            aria-label={tr.common.likeLabel}
             className={`pop inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold ${
               liked
                 ? "border-[1.5px] border-accent bg-accent-soft text-accent"
-                : "border-[1.5px] border-line bg-white text-ink"
+                : "border-[1.5px] border-line bg-surface text-ink"
             }`}
           >
             <svg
@@ -151,7 +162,7 @@ export function ProjectCard({
               href={p.url}
               className="arrow-link inline-flex items-center gap-1 text-[13px] font-semibold whitespace-nowrap no-underline"
             >
-              Visitar
+              {tr.common.visit}
               <svg
                 width="13"
                 height="13"

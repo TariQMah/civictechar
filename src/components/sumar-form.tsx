@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { type ProjectInput, submitProject } from "@/app/actions";
+import { estadoLabel, helpLabel, temaLabel, tipoLabel } from "@/lib/i18n";
 import { HELP_OPTIONS, TEMAS, TIPOS, type Tipo } from "@/lib/types";
 import { Kicker } from "./brand";
+import { useI18n } from "./i18n-provider";
 import { Turnstile, turnstileToken } from "./turnstile";
 
 type Province = { id: string; name: string };
@@ -42,14 +44,14 @@ function Pill({
 }) {
   const onCls = soft
     ? "border-accent bg-accent-soft text-accent"
-    : "border-ink bg-ink text-white";
+    : "border-ink bg-ink text-on-ink";
   return (
     <button
       type="button"
       aria-pressed={on}
       onClick={onClick}
       className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-3.75 text-sm font-medium ${
-        on ? onCls : "border-field bg-white text-ink"
+        on ? onCls : "border-field bg-surface text-ink"
       }`}
     >
       {children}
@@ -58,6 +60,8 @@ function Pill({
 }
 
 export function SumarForm({ provinces }: { provinces: Province[] }) {
+  const { lang, t: tr, href } = useI18n();
+  const s = tr.sumar;
   const [f, setF] = useState(blank);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
@@ -72,7 +76,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
   };
   const provName =
     f.province === NATIONAL
-      ? "todo el país"
+      ? s.wholeCountryLower
       : (provinces.find((p) => p.id === f.province)?.name ?? "");
   const t = TIPOS[f.tipo];
 
@@ -85,7 +89,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             height="28"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#ffffff"
+            stroke="var(--color-on-accent)"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -95,18 +99,18 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
           </svg>
         </span>
         <h1 className="mt-7 font-display text-5xl leading-[1.02] font-bold tracking-[-0.035em]">
-          ¡Gracias por sumar {f.name}!
+          {s.thanksTitle(f.name)}
         </h1>
         <p className="mt-4 max-w-[44ch] text-lg leading-[1.55] text-muted">
-          Lo revisamos y te escribimos a <b className="text-ink">{f.email}</b>{" "}
-          cuando aparezca en el mapa de {provName}.
+          {s.thanksTextA} <b className="text-ink">{f.email}</b>{" "}
+          {s.thanksTextB(provName)}
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link
-            href="/"
-            className="rounded-full bg-ink px-6 py-3.75 font-semibold text-white no-underline hover:text-white"
+            href={href("/")}
+            className="rounded-full bg-ink px-6 py-3.75 font-semibold text-on-ink no-underline hover:text-on-ink"
           >
-            Volver al mapa
+            {tr.common.backToMap}
           </Link>
           <button
             type="button"
@@ -114,29 +118,28 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
               setF(blank());
               setSent(false);
             }}
-            className="min-h-13 cursor-pointer rounded-full border-[1.5px] border-ink bg-white px-6 font-semibold text-ink"
+            className="min-h-13 cursor-pointer rounded-full border-[1.5px] border-ink bg-surface px-6 font-semibold text-ink"
           >
-            Sumar otro
+            {s.another}
           </button>
         </div>
       </main>
     );
 
   const badges = [
-    ...(f.open_data ? ["Datos abiertos"] : []),
-    ...(f.oss ? ["Código abierto"] : []),
-    ...(f.role === "autor" ? ["Cargado por su autor"] : []),
+    ...(f.open_data ? [s.badgeOpenData] : []),
+    ...(f.oss ? [s.badgeOss] : []),
+    ...(f.role === "autor" ? [s.badgeAuthor] : []),
   ];
 
   return (
     <main className="mx-auto max-w-310 px-8 pt-26 pb-32">
-      <Kicker>Sumá un proyecto</Kicker>
+      <Kicker>{s.kicker}</Kicker>
       <h1 className="max-w-[16ch] font-display text-[clamp(40px,6vw,56px)] leading-none font-bold tracking-[-0.04em]">
-        ¿Hiciste algo para tu ciudad?
+        {s.title}
       </h1>
       <p className="mt-4.5 max-w-[54ch] text-lg leading-[1.55] text-muted">
-        También podés sumar un proyecto que conozcas aunque no sea tuyo.
-        Revisamos cada uno antes de ponerlo en el mapa.
+        {s.intro}
       </p>
 
       <div className="mt-16 flex flex-col items-start gap-20 min-[1000px]:flex-row">
@@ -162,7 +165,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
               email: f.email,
             };
             start(async () => {
-              const r = await submitProject(input, token);
+              const r = await submitProject(input, token, lang);
               if (r.ok) {
                 setDone(true);
                 const reduce = matchMedia(
@@ -182,11 +185,11 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
         >
           <fieldset className="m-0 flex flex-col gap-6 border-0 p-0">
             <legend className="mb-4.5 p-0 font-display text-[22px] font-bold">
-              El proyecto
+              {s.legendProject}
             </legend>
             <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-2">
               <label className="label">
-                Nombre
+                {s.name}
                 <input
                   value={f.name}
                   onChange={(e) => set("name", e.target.value)}
@@ -196,7 +199,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                 />
               </label>
               <label className="label">
-                Link
+                {s.link}
                 <input
                   value={f.url}
                   onChange={(e) => set("url", e.target.value)}
@@ -208,26 +211,24 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             </div>
             <label className="label">
               <span>
-                ¿Qué problema resuelve?{" "}
-                <span className="font-normal text-muted">
-                  Una o dos líneas, en criollo.
-                </span>
+                {s.problem}{" "}
+                <span className="font-normal text-muted">{s.problemHint}</span>
               </span>
               <textarea
                 value={f.description}
                 onChange={(e) => set("description", e.target.value)}
                 maxLength={160}
                 rows={3}
-                placeholder="Reportás un bache en 30 segundos y queda en un mapa público."
+                placeholder={s.problemPh}
                 className="field"
               />
               <span className="self-end text-[13px] font-normal text-muted">
-                {160 - f.description.length} caracteres disponibles
+                {s.charsLeft(160 - f.description.length)}
               </span>
             </label>
             <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-3">
               <label className="label">
-                Provincia
+                {s.province}
                 <select
                   value={f.province}
                   onChange={(e) => set("province", e.target.value)}
@@ -238,11 +239,11 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                       {p.name}
                     </option>
                   ))}
-                  <option value={NATIONAL}>Todo el país</option>
+                  <option value={NATIONAL}>{s.wholeCountry}</option>
                 </select>
               </label>
               <label className="label">
-                Ciudad o zona
+                {s.place}
                 <input
                   value={f.place}
                   onChange={(e) => set("place", e.target.value)}
@@ -251,25 +252,25 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                 />
               </label>
               <label className="label">
-                Tema
+                {s.tema}
                 <select
                   value={f.tema}
                   onChange={(e) => set("tema", e.target.value)}
                   className="field"
                 >
-                  {TEMAS.map((t) => (
-                    <option key={t}>{t}</option>
+                  {TEMAS.map((tm) => (
+                    <option key={tm} value={tm}>
+                      {temaLabel(lang, tm)}
+                    </option>
                   ))}
                 </select>
               </label>
             </div>
             <div className="flex flex-col gap-2.5">
-              <span className="text-sm font-medium text-body">
-                ¿Quién lo hace?
-              </span>
+              <span className="text-sm font-medium text-body">{s.who}</span>
               <div
                 role="group"
-                aria-label="Quién lo hace"
+                aria-label={s.whoLabel}
                 className="flex flex-wrap gap-2"
               >
                 {(Object.keys(TIPOS) as Tipo[]).map((x) => (
@@ -282,16 +283,16 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                       className="size-2 rounded-full"
                       style={{ background: TIPOS[x].dot }}
                     />
-                    {x}
+                    {tipoLabel(lang, x)}
                   </Pill>
                 ))}
               </div>
             </div>
             <div className="flex flex-col gap-2.5">
-              <span className="text-sm font-medium text-body">Estado</span>
+              <span className="text-sm font-medium text-body">{s.status}</span>
               <div
                 role="group"
-                aria-label="Estado"
+                aria-label={s.status}
                 className="flex flex-wrap gap-2"
               >
                 {ESTADOS.map((x) => (
@@ -300,21 +301,19 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                     on={f.status === x}
                     onClick={() => set("status", x)}
                   >
-                    {x}
+                    {estadoLabel(lang, x)}
                   </Pill>
                 ))}
               </div>
             </div>
             <div className="flex flex-col gap-2.5">
               <span className="text-sm font-medium text-body">
-                ¿Buscan ayuda?{" "}
-                <span className="font-normal text-muted">
-                  Elegí lo que necesitan, si necesitan algo.
-                </span>
+                {s.help}{" "}
+                <span className="font-normal text-muted">{s.helpHint}</span>
               </span>
               <div
                 role="group"
-                aria-label="Buscan ayuda"
+                aria-label={s.helpLabel}
                 className="flex flex-wrap gap-2"
               >
                 {HELP_OPTIONS.map((h) => {
@@ -331,7 +330,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                         )
                       }
                     >
-                      {h}
+                      {helpLabel(lang, h)}
                     </Pill>
                   );
                 })}
@@ -345,7 +344,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                   onChange={(e) => set("open_data", e.target.checked)}
                   className="m-0 size-5 accent-ink"
                 />
-                Usa datos abiertos o públicos
+                {s.usesOpenData}
               </label>
               <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] text-body">
                 <input
@@ -354,17 +353,17 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
                   onChange={(e) => set("oss", e.target.checked)}
                   className="m-0 size-5 accent-ink"
                 />
-                El código es abierto
+                {s.isOss}
               </label>
             </div>
             {f.oss && (
               <label className="label">
-                Repositorio
+                {s.repo}
                 <input
                   value={f.repo}
                   onChange={(e) => set("repo", e.target.value)}
                   inputMode="url"
-                  placeholder="github.com/usuario/proyecto"
+                  placeholder={s.repoPh}
                   className="field"
                 />
               </label>
@@ -373,43 +372,43 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
 
           <fieldset className="m-0 flex flex-col gap-6 border-0 p-0">
             <legend className="mb-4.5 p-0 font-display text-[22px] font-bold">
-              Quién lo carga
+              {s.legendWho}
             </legend>
             <div
               role="group"
-              aria-label="Tu relación con el proyecto"
+              aria-label={s.relationLabel}
               className="flex flex-wrap gap-2"
             >
               <Pill
                 on={f.role === "autor"}
                 onClick={() => set("role", "autor")}
               >
-                Lo hice yo
+                {s.iMadeIt}
               </Pill>
               <Pill
                 on={f.role === "conocido"}
                 onClick={() => set("role", "conocido")}
               >
-                Lo conozco
+                {s.iKnowIt}
               </Pill>
             </div>
             <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-2">
               <label className="label">
-                Tu nombre
+                {s.yourName}
                 <input
                   value={f.submitter}
                   onChange={(e) => set("submitter", e.target.value)}
-                  placeholder="Nombre y apellido"
+                  placeholder={s.yourNamePh}
                   className="field"
                 />
               </label>
               <label className="label">
-                Tu email
+                {s.yourEmail}
                 <input
                   type="email"
                   value={f.email}
                   onChange={(e) => set("email", e.target.value)}
-                  placeholder="vos@mail.com"
+                  placeholder={tr.newsletter.placeholder}
                   className="field"
                 />
               </label>
@@ -429,7 +428,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             {done ? (
               <span
                 role="status"
-                aria-label="Enviado"
+                aria-label={s.sent}
                 className="submit-done grid size-13 place-items-center rounded-full bg-[#16a34a]"
               >
                 <svg
@@ -451,19 +450,19 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
               <button
                 type="submit"
                 disabled={pending}
-                className="min-h-13 cursor-pointer rounded-full border-0 bg-accent px-7 text-base font-semibold text-white disabled:opacity-60"
+                className="min-h-13 cursor-pointer rounded-full border-0 bg-accent px-7 text-base font-semibold text-on-accent disabled:opacity-60"
               >
-                {pending ? "Enviando…" : "Sumar al mapa →"}
+                {pending ? s.sending : s.submit}
               </button>
             )}
             <span className="text-sm text-muted">
-              No publicamos tu email. Al enviarlo aceptás los{" "}
-              <Link href="/legales#terminos" className="text-muted">
-                términos
+              {s.legalA}{" "}
+              <Link href={href("/legales#terminos")} className="text-muted">
+                {s.legalTerms}
               </Link>{" "}
-              y la{" "}
-              <Link href="/legales#privacidad" className="text-muted">
-                política de privacidad
+              {s.legalAnd}{" "}
+              <Link href={href("/legales#privacidad")} className="text-muted">
+                {s.legalPrivacy}
               </Link>
               .
             </span>
@@ -471,37 +470,37 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
         </form>
 
         <aside
-          aria-label="Vista previa"
+          aria-label={s.previewLabel}
           className="box-border w-full flex-none rounded-[28px] bg-soft p-6.5 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:w-105"
         >
           <p className="mb-4 text-sm font-semibold text-muted">
-            Así se va a ver en el mapa
+            {s.previewTitle}
           </p>
-          <article className="flex flex-col gap-2 rounded-[20px] border border-line bg-white p-5">
+          <article className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-5">
             <div className="flex items-center justify-between gap-2.5">
               <span
                 className="rounded-full px-2.5 py-1.25 text-xs font-semibold whitespace-nowrap"
                 style={{ color: t.ink, background: t.tint }}
               >
-                {f.tipo}
+                {tipoLabel(lang, f.tipo)}
               </span>
               <span className="truncate text-xs text-muted">
                 {(f.place ? f.place + ", " : "") +
-                  (f.province === NATIONAL ? "Todo el país" : provName)}
+                  (f.province === NATIONAL ? s.wholeCountry : provName)}
               </span>
             </div>
             <h3 className="mt-1 font-display text-[21px] leading-[1.15] font-bold tracking-[-0.02em]">
-              {f.name || "Tu proyecto"}
+              {f.name || s.previewName}
             </h3>
             <p className="m-0 text-[15px] leading-normal text-muted">
-              {f.description || "Una o dos líneas sobre qué problema resuelve."}
+              {f.description || s.previewDesc}
             </p>
             {badges.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {badges.map((b) => (
                   <span
                     key={b}
-                    className="rounded-full bg-[#f3f4f6] px-2.25 py-1 text-xs font-medium text-body"
+                    className="rounded-full bg-soft px-2.25 py-1 text-xs font-medium text-body"
                   >
                     {b}
                   </span>
@@ -510,20 +509,19 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             )}
             {f.help.length > 0 && (
               <div className="rounded-xl bg-accent-soft px-3 py-2.5 text-[13px] text-ink">
-                <b className="font-semibold">Buscan ayuda:</b>{" "}
-                {f.help.join(", ")}
+                <b className="font-semibold">{tr.common.helpWanted}</b>{" "}
+                {f.help.map((h) => helpLabel(lang, h)).join(", ")}
               </div>
             )}
-            <div className="mt-1 flex items-center justify-between gap-2.5 border-t border-[#f0f1f3] pt-3">
+            <div className="mt-1 flex items-center justify-between gap-2.5 border-t border-line-soft pt-3">
               <span className="text-[13px] text-muted">
-                {f.tema} · {f.status}
+                {temaLabel(lang, f.tema)} · {estadoLabel(lang, f.status)}
               </span>
               <span className="text-[13px] font-semibold">Visitar ↗</span>
             </div>
           </article>
           <p className="mt-4.5 text-sm leading-normal text-muted">
-            Se actualiza mientras escribís. Cuando lo publiquemos, la provincia
-            se pinta en el mapa.
+            {s.previewNote}
           </p>
         </aside>
       </div>

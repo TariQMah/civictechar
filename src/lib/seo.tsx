@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { type Lang, OG_LOCALE, lp } from "./i18n";
 
 export const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://civictech.ar";
 export const SITE_NAME = "civictech.ar";
@@ -26,23 +27,31 @@ const OG_BASE = {
  * una `images` explícita le gana a la imagen por archivo.
  */
 export function pageMeta({
+  lang = "es",
   title,
   description,
   path,
   ownImage = false,
 }: {
+  lang?: Lang;
   title?: string;
   description: string;
+  /** Ruta sin prefijo de idioma: "/sumar". */
   path: string;
   ownImage?: boolean;
 }): Metadata {
   return {
     ...(title && { title }),
     description,
-    alternates: { canonical: path },
+    // Cada página apunta a su versión en el otro idioma (hreflang) para que Google muestre la que corresponde.
+    alternates: {
+      canonical: lp(lang, path),
+      languages: { "es-AR": path, en: lp("en", path), "x-default": path },
+    },
     openGraph: {
       ...OG_BASE,
-      url: path,
+      locale: OG_LOCALE[lang],
+      url: lp(lang, path),
       ...(!ownImage && {
         images: [
           { url: "/opengraph-image", width: 1200, height: 630, alt: SITE_NAME },

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getProjects, getProvinces } from "@/lib/data";
 import { OG_SIZE, countByProvince, ogImage } from "@/lib/og";
-import { plural } from "@/lib/types";
+import { getDict, isLang } from "@/lib/i18n";
 
 export const alt = "Mapa de la Argentina con la provincia resaltada";
 export const size = OG_SIZE;
@@ -15,9 +15,10 @@ export async function generateStaticParams() {
 export default async function Image({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; lang: string }>;
 }) {
-  const { id } = await params;
+  const { id, lang } = await params;
+  const t = getDict(isLang(lang) ? lang : "es");
   const [provinces, projects] = await Promise.all([
     getProvinces(),
     getProjects(),
@@ -27,11 +28,8 @@ export default async function Image({
   const name = prov.name;
   const n = countByProvince(projects)[id] || 0;
   return ogImage({
-    title: `Tecnología cívica en ${name}`,
-    subtitle:
-      n > 0
-        ? `${plural(n, "proyecto", "proyectos")} hechos por vecinos, organizaciones y gobiernos`
-        : "Todavía no hay proyectos. Sumá el primero.",
+    title: t.meta.provTitle(name),
+    subtitle: t.og.provSubtitle(n),
     counts: {},
     highlight: id,
   });

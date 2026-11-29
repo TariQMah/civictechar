@@ -5,41 +5,48 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getProblems, getProvinces } from "@/lib/data";
 import { DEMO } from "@/lib/db";
+import { getDict, i18n, isLang } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = pageMeta({
-  title: "Problemas sin resolver",
-  description:
-    "Lo que tu ciudad necesita y nadie construyó todavía. Votá, proponé y encará un problema.",
-  path: "/problemas",
-});
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/problemas">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  const t = getDict(lang);
+  return pageMeta({
+    lang,
+    title: t.meta.problemasTitle,
+    description: t.meta.problemasDescription,
+    path: "/problemas",
+  });
+}
 
-export default async function Page() {
+export default async function Page({ params }: PageProps<"/[lang]/problemas">) {
+  const { lang } = await params;
+  if (!isLang(lang)) return null;
+  const { t } = i18n(lang);
   const [problems, provinces] = await Promise.all([
     getProblems(),
     getProvinces(),
   ]);
   return (
-    <div className="min-h-screen bg-white text-ink">
-      <SiteHeader active="problemas" />
+    <div className="min-h-screen bg-surface text-ink">
+      <SiteHeader lang={lang} active="problemas" />
       <main className="mx-auto max-w-310 px-8 pt-26 pb-32">
-        <Kicker>Problemas sin resolver</Kicker>
+        <Kicker>{t.problemas.kicker}</Kicker>
         <h1 className="max-w-[16ch] font-display text-[clamp(40px,6vw,60px)] leading-[0.98] font-bold tracking-[-0.04em]">
-          Lo que tu ciudad necesita y nadie construyó
+          {t.problemas.title}
         </h1>
         <p className="mt-6 max-w-[58ch] text-[19px] leading-[1.65] text-muted">
-          Los vecinos cuentan un problema de su ciudad que todavía no tiene
-          herramienta. Quien sabe construir elige uno y avisa que lo encara.
-          Cuando hay algo andando, pasa al mapa.
+          {t.problemas.intro}
         </p>
         {DEMO && (
-          <p className="mt-4 text-[13px] text-muted">
-            Modo demo: los problemas y votos son ejemplos.
-          </p>
+          <p className="mt-4 text-[13px] text-muted">{t.problemas.demo}</p>
         )}
         <Problemas problems={problems} provinces={provinces} />
       </main>
-      <SiteFooter />
+      <SiteFooter lang={lang} />
     </div>
   );
 }

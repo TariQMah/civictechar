@@ -4,6 +4,8 @@ import { useEffect, useState, useTransition } from "react";
 import { submitProblem, toggleProblem } from "@/app/actions";
 import type { Problem, Province } from "@/lib/types";
 import { loadVoter, markVoter } from "@/lib/voter";
+import { temaLabel } from "@/lib/i18n";
+import { useI18n } from "./i18n-provider";
 import { Turnstile, turnstileToken } from "./turnstile";
 
 type Marks = { votes: Record<string, true>; takes: Record<string, true> };
@@ -15,6 +17,8 @@ export function Problemas({
   problems: Problem[];
   provinces: Province[];
 }) {
+  const { lang, t } = useI18n();
+  const pr = t.problemas;
   const [fProv, setFProv] = useState("todas");
   const [order, setOrder] = useState<"votos" | "nuevos">("votos");
   const [mine, setMine] = useState<Marks>({ votes: {}, takes: {} });
@@ -71,18 +75,18 @@ export function Problemas({
       <div className="min-w-0 flex-[1_1_600px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <p className="m-0 text-[15px] text-muted">
-            {rows.length === 1 ? "1 problema" : `${rows.length} problemas`}
-            {fProv === "todas" ? " en todo el país" : ` en ${fProvName}`}
+            {pr.count(rows.length)}
+            {fProv === "todas" ? pr.inCountry : pr.inPlace(fProvName ?? "")}
           </p>
           <div className="flex flex-wrap gap-3">
             <label className="flex flex-col gap-1.5 text-[13px] font-medium text-muted">
-              Provincia
+              {pr.province}
               <select
                 value={fProv}
                 onChange={(e) => setFProv(e.target.value)}
                 className={`${selCls} min-w-55`}
               >
-                <option value="todas">Todas</option>
+                <option value="todas">{pr.all}</option>
                 {provinces.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -91,14 +95,14 @@ export function Problemas({
               </select>
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium text-muted">
-              Ordenar
+              {pr.order}
               <select
                 value={order}
                 onChange={(e) => setOrder(e.target.value as "votos" | "nuevos")}
                 className={selCls}
               >
-                <option value="votos">Más pedidos</option>
-                <option value="nuevos">Más nuevos</option>
+                <option value="votos">{pr.mostVoted}</option>
+                <option value="nuevos">{pr.newest}</option>
               </select>
             </label>
           </div>
@@ -111,17 +115,17 @@ export function Problemas({
             return (
               <article
                 key={x.id}
-                className="card-hover flex items-start gap-6 rounded-3xl border border-line bg-white p-7"
+                className="card-hover flex items-start gap-6 rounded-3xl border border-line bg-surface p-7"
               >
                 <button
                   type="button"
                   onClick={() => toggle("votes", x.id)}
                   aria-pressed={voted}
-                  aria-label="A mí también me pasa"
+                  aria-label={pr.meTooLabel}
                   className={`pop flex min-h-23 w-19 flex-none cursor-pointer flex-col items-center justify-center gap-1 rounded-[18px] border-[1.5px] ${
                     voted
                       ? "border-accent bg-accent-soft text-accent"
-                      : "border-field bg-white text-ink"
+                      : "border-field bg-surface text-ink"
                   }`}
                 >
                   <svg
@@ -140,13 +144,13 @@ export function Problemas({
                   <span className="pop-num font-display text-xl leading-none font-bold">
                     {x.votes}
                   </span>
-                  <span className="text-[11px] font-medium">a mí también</span>
+                  <span className="text-[11px] font-medium">{pr.meToo}</span>
                 </button>
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     {x.tema && (
-                      <span className="rounded-full bg-[#f3f4f6] px-2.5 py-1.25 text-xs font-semibold text-body">
-                        {x.tema}
+                      <span className="rounded-full bg-soft px-2.5 py-1.25 text-xs font-semibold text-body">
+                        {temaLabel(lang, x.tema)}
                       </span>
                     )}
                     <span className="text-[13px] text-muted">
@@ -160,23 +164,19 @@ export function Problemas({
                   <p className="m-0 text-[15px] leading-[1.65] text-muted">
                     {x.description}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f1f3] pt-3.5">
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-3.5">
                     <span className="text-[13px] text-muted">
-                      {x.takers === 0
-                        ? "Nadie lo está encarando todavía"
-                        : x.takers === 1
-                          ? "1 persona lo está encarando"
-                          : `${x.takers} personas lo están encarando`}
+                      {pr.takers(x.takers)}
                     </span>
                     <button
                       type="button"
                       onClick={() => toggle("takes", x.id)}
                       aria-pressed={took}
                       className={`min-h-10.5 cursor-pointer rounded-full border-[1.5px] border-ink px-4 text-sm font-semibold ${
-                        took ? "bg-ink text-white" : "bg-white text-ink"
+                        took ? "bg-ink text-on-ink" : "bg-surface text-ink"
                       }`}
                     >
-                      {took ? "Lo estás encarando ✓" : "Yo lo encaro"}
+                      {took ? pr.taking : pr.take}
                     </button>
                   </div>
                 </div>
@@ -187,10 +187,10 @@ export function Problemas({
         {rows.length === 0 && (
           <div className="mt-8 rounded-[20px] border-[1.5px] border-dashed border-field px-7 py-10 text-center">
             <p className="m-0 font-display text-[22px] font-bold">
-              Todavía nadie contó un problema de {fProvName}
+              {pr.emptyTitle(fProvName ?? "")}
             </p>
             <p className="mx-auto mt-2 max-w-[40ch] text-[15px] text-muted">
-              Sé el primero: usá el formulario de al lado.
+              {pr.emptyText}
             </p>
           </div>
         )}
@@ -200,18 +200,17 @@ export function Problemas({
         {sent ? (
           <div className="flex flex-col gap-3.5">
             <h2 className="m-0 font-display text-[26px] font-bold">
-              ¡Gracias!
+              {pr.thanks}
             </h2>
             <p className="m-0 text-[15px] leading-[1.6] text-muted">
-              Lo revisamos y en uno o dos días aparece en la lista. Después
-              compartilo para que más vecinos digan “a mí también”.
+              {pr.thanksText}
             </p>
             <button
               type="button"
               onClick={() => setSent(false)}
-              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-white text-[15px] font-semibold text-ink"
+              className="min-h-11.5 cursor-pointer rounded-full border-[1.5px] border-ink bg-surface text-[15px] font-semibold text-ink"
             >
-              Contar otro
+              {pr.another}
             </button>
           </div>
         ) : (
@@ -221,7 +220,7 @@ export function Problemas({
               e.preventDefault();
               const token = turnstileToken(e.currentTarget);
               start(async () => {
-                const r = await submitProblem(f, token);
+                const r = await submitProblem(f, token, lang);
                 if (r.ok) {
                   setSent(true);
                   setF({
@@ -236,10 +235,10 @@ export function Problemas({
             className="flex flex-col gap-4.5"
           >
             <h2 className="m-0 font-display text-[26px] font-bold tracking-[-0.02em]">
-              Contá un problema
+              {pr.formTitle}
             </h2>
             <label className="label">
-              ¿Qué te gustaría que exista?
+              {pr.what}
               <input
                 value={f.title}
                 onChange={(e) => (
@@ -247,12 +246,12 @@ export function Problemas({
                   setError("")
                 )}
                 maxLength={80}
-                placeholder="Saber cuándo pasa el colectivo"
+                placeholder={pr.whatPh}
                 className="field"
               />
             </label>
             <label className="label">
-              Contalo en dos líneas
+              {pr.tell}
               <textarea
                 value={f.description}
                 onChange={(e) => (
@@ -261,12 +260,12 @@ export function Problemas({
                 )}
                 maxLength={200}
                 rows={3}
-                placeholder="Los horarios cambian y nadie avisa…"
+                placeholder={pr.tellPh}
                 className="field"
               />
             </label>
             <label className="label">
-              Provincia
+              {pr.province}
               <select
                 value={f.province_id}
                 onChange={(e) => setF({ ...f, province_id: e.target.value })}
@@ -280,11 +279,11 @@ export function Problemas({
               </select>
             </label>
             <label className="label">
-              Ciudad
+              {pr.city}
               <input
                 value={f.city}
                 onChange={(e) => setF({ ...f, city: e.target.value })}
-                placeholder="Tu ciudad"
+                placeholder={pr.cityPh}
                 className="field"
               />
             </label>
@@ -300,13 +299,11 @@ export function Problemas({
             <button
               type="submit"
               disabled={pending}
-              className="min-h-12.5 cursor-pointer rounded-full border-0 bg-accent text-base font-semibold text-white disabled:opacity-60"
+              className="min-h-12.5 cursor-pointer rounded-full border-0 bg-accent text-base font-semibold text-on-accent disabled:opacity-60"
             >
-              {pending ? "Enviando…" : "Enviar problema"}
+              {pending ? pr.sending : pr.submit}
             </button>
-            <p className="m-0 text-[13px] text-muted">
-              No pedimos tu nombre. Lo revisamos antes de publicarlo.
-            </p>
+            <p className="m-0 text-[13px] text-muted">{pr.note}</p>
           </form>
         )}
       </aside>

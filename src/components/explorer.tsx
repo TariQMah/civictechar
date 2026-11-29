@@ -4,36 +4,26 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { toggleLike } from "@/app/actions";
 import { PROVINCE_SHAPES } from "@/lib/geo";
-import {
-  type Portal,
-  type Project,
-  TIPOS,
-  normalize,
-  plural,
-} from "@/lib/types";
+import { countOf, temaLabel, tipoLabel } from "@/lib/i18n";
+import { type Portal, type Project, TIPOS, normalize } from "@/lib/types";
 import { loadVoter, markVoter } from "@/lib/voter";
+import { useI18n } from "./i18n-provider";
 import { ProjectCard } from "./project-card";
+import { ShareProvince } from "./share-province";
 
-const RAMP = (c: number) =>
-  c === 0 ? "#e4e7ec" : c <= 2 ? "#bcd0fb" : c <= 5 ? "#7ea2f5" : "#3e6ee8";
-const RAMP_UP: Record<string, string> = {
-  "#e4e7ec": "#d3d9e2",
-  "#bcd0fb": "#a3bdf8",
-  "#7ea2f5": "#6189f0",
-  "#3e6ee8": "#2f5bd3",
-};
-const ACCENT = "#1d4ed8";
+/** Escala de color por cantidad de proyectos. Los colores están en globals.css (cambian en modo oscuro). */
+const RAMP = (c: number) => (c === 0 ? 0 : c <= 2 ? 1 : c <= 5 ? 2 : 3);
 const ALL = "todas";
 
 type Toggle = "activos" | "codigo" | "ayuda";
-const TOGGLES: [Toggle, string, (p: Project) => boolean][] = [
-  ["activos", "Solo activos", (p) => p.status === "Activo"],
-  ["codigo", "Código abierto", (p) => !!p.repo_url],
-  ["ayuda", "Buscan ayuda", (p) => p.help_wanted.length > 0],
+const TOGGLES: [Toggle, (p: Project) => boolean][] = [
+  ["activos", (p) => p.status === "Activo"],
+  ["codigo", (p) => !!p.repo_url],
+  ["ayuda", (p) => p.help_wanted.length > 0],
 ];
 
 const selectCls =
-  "h-12.5 w-full rounded-[14px] border-[1.5px] border-line bg-white px-3.5 text-base text-ink box-border";
+  "h-12.5 w-full rounded-[14px] border-[1.5px] border-line bg-surface px-3.5 text-base text-ink box-border";
 const labelCls =
   "flex min-w-0 flex-col gap-2 text-[13px] font-medium text-muted";
 
@@ -46,6 +36,14 @@ export function Explorer({
   portals: Portal[];
   initialProvince?: string;
 }) {
+  const { lang, t, href } = useI18n();
+  const e = t.explorer;
+  const toggleLabel: Record<Toggle, string> = {
+    activos: e.onlyActive,
+    codigo: e.openSource,
+    ayuda: e.helpWanted,
+  };
+  const words = t.common.project;
   const [sel, setSel] = useState(initialProvince);
   const [hover, setHover] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -119,7 +117,7 @@ export function Explorer({
     return (id: string) => m[id] || 0;
   }, [located]);
   const nameOf = (id: string) =>
-    PROVINCE_SHAPES.find((p) => p.id === id)?.name ?? "Toda la Argentina";
+    PROVINCE_SHAPES.find((p) => p.id === id)?.name ?? t.common.allArgentina;
 
   const pickProvince = (id: string, keepWho = false) => {
     setSel(id);
@@ -129,7 +127,7 @@ export function Explorer({
     window.history.replaceState(
       null,
       "",
-      id === ALL ? "/#mapa" : `/provincia/${id}`,
+      href(id === ALL ? "/#mapa" : `/provincia/${id}`),
     );
   };
 
@@ -159,9 +157,7 @@ export function Explorer({
   ];
   const tsel = tipos.includes(tipo) ? tipo : "Todos";
   const byTipo = inSel.filter((p) => tsel === "Todos" || p.tipo === tsel);
-  const shown = byTipo.filter((p) =>
-    TOGGLES.every(([k, , f]) => !fl[k] || f(p)),
-  );
+  const shown = byTipo.filter((p) => TOGGLES.every(([k, f]) => !fl[k] || f(p)));
   const temas = Array.from(
     new Set(located.map((p) => p.tema).filter(Boolean) as string[]),
   ).sort((a, b) => a.localeCompare(b, "es"));
@@ -171,14 +167,19 @@ export function Explorer({
       ? [{ label: nameOf(sel), remove: () => pickProvince(ALL) }]
       : []),
     ...(tema !== "todos"
-      ? [{ label: tema, remove: () => setTema("todos") }]
+      ? [{ label: temaLabel(lang, tema), remove: () => setTema("todos") }]
       : []),
     ...(tsel !== "Todos"
-      ? [{ label: tsel, remove: () => setTipo("Todos") }]
+      ? [
+          {
+            label: tipoLabel(lang, tsel as Project["tipo"]),
+            remove: () => setTipo("Todos"),
+          },
+        ]
       : []),
     ...(q.trim() ? [{ label: `“${q.trim()}”`, remove: () => setQ("") }] : []),
-    ...TOGGLES.filter(([k]) => fl[k]).map(([k, label]) => ({
-      label,
+    ...TOGGLES.filter(([k]) => fl[k]).map(([k]) => ({
+      label: toggleLabel[k],
       remove: () => setFl({ ...fl, [k]: false }),
     })),
   ];
@@ -213,7 +214,8 @@ export function Explorer({
   const likesOf = (p: Project) =>
     p.likes + (liked[p.id] ? 1 : 0) - (likedAtLoad[p.id] ? 1 : 0);
 
-  const fillFor = (id: string) => (id === sel ? ACCENT : RAMP(count(id)));
+  const fillFor = (id: string) =>
+    id === sel ? "map-sel" : `map-r${RAMP(count(id))}`;
   const shapes = PROVINCE_SHAPES.filter((p) => p.id !== "caba");
   const lifted = [sel, hover]
     .filter(
@@ -224,7 +226,7 @@ export function Explorer({
     .map((id) => ({
       id,
       d: PROVINCE_SHAPES.find((p) => p.id === id)!.d,
-      fill: id === sel ? ACCENT : RAMP_UP[RAMP(count(id))] || "#a3bdf8",
+      fill: id === sel ? "map-sel" : `map-u${RAMP(count(id))}`,
     }));
   const hc = hover ? count(hover) : 0;
   const provPortals =
@@ -238,15 +240,26 @@ export function Explorer({
       <div>
         <p className="mb-2 text-sm text-muted">
           {sel === ALL
-            ? "Mostrando todo el país"
-            : `${plural(inSel.length, "proyecto", "proyectos")} en la provincia`}
+            ? e.showingAll
+            : e.inProvince(countOf(inSel.length, words))}
         </p>
-        <h2
-          key={sel}
-          className="swap-in font-display text-[44px] leading-none font-bold tracking-[-0.03em]"
-        >
-          {nameOf(sel)}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2
+            key={sel}
+            className="swap-in font-display text-[44px] leading-none font-bold tracking-[-0.03em]"
+          >
+            {nameOf(sel)}
+          </h2>
+          {sel !== ALL && (
+            <ShareProvince
+              key={`share-${sel}`}
+              id={sel}
+              name={nameOf(sel)}
+              count={count(sel)}
+              className="share-below"
+            />
+          )}
+        </div>
       </div>
 
       <div
@@ -255,7 +268,7 @@ export function Explorer({
       >
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
           <label className={`${labelCls} sm:col-span-2 lg:col-span-1`}>
-            Buscar
+            {e.search}
             <span className="relative block">
               <svg
                 width="18"
@@ -275,19 +288,19 @@ export function Explorer({
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Nombre, tema o quién lo hace"
+                placeholder={e.searchPh}
                 className={`${selectCls} pl-10.5`}
               />
             </span>
           </label>
           <label className={labelCls}>
-            Provincia
+            {e.province}
             <select
               value={sel}
               onChange={(e) => pickProvince(e.target.value)}
               className={selectCls}
             >
-              <option value={ALL}>Toda la Argentina</option>
+              <option value={ALL}>{t.common.allArgentina}</option>
               {[...PROVINCE_SHAPES]
                 .sort((a, b) => a.name.localeCompare(b.name, "es"))
                 .map((p) => (
@@ -299,33 +312,37 @@ export function Explorer({
             </select>
           </label>
           <label className={labelCls}>
-            Tema
+            {e.tema}
             <select
               value={tema}
               onChange={(e) => setTema(e.target.value)}
               className={selectCls}
             >
-              <option value="todos">Todos los temas</option>
-              {temas.map((t) => (
-                <option key={t} value={t}>
-                  {t} ({located.filter((p) => p.tema === t).length})
+              <option value="todos">{e.allTemas}</option>
+              {temas.map((tm) => (
+                <option key={tm} value={tm}>
+                  {temaLabel(lang, tm)} (
+                  {located.filter((p) => p.tema === tm).length})
                 </option>
               ))}
             </select>
           </label>
           <label className={labelCls}>
-            Quién lo hace
+            {e.who}
             <select
               value={tsel}
               onChange={(e) => setTipo(e.target.value)}
               className={selectCls}
             >
-              {tipos.map((t) => (
-                <option key={t} value={t}>
-                  {t} (
-                  {t === "Todos"
+              {tipos.map((tp) => (
+                <option key={tp} value={tp}>
+                  {tp === "Todos"
+                    ? e.all
+                    : tipoLabel(lang, tp as Project["tipo"])}{" "}
+                  (
+                  {tp === "Todos"
                     ? inSel.length
-                    : inSel.filter((p) => p.tipo === t).length}
+                    : inSel.filter((p) => p.tipo === tp).length}
                   )
                 </option>
               ))}
@@ -335,10 +352,10 @@ export function Explorer({
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-4">
           <div
             role="group"
-            aria-label="Filtros extra"
+            aria-label={e.extraFilters}
             className="flex flex-wrap items-center gap-x-5 gap-y-1"
           >
-            {TOGGLES.map(([k, label, f]) => (
+            {TOGGLES.map(([k, f]) => (
               <button
                 key={k}
                 type="button"
@@ -349,8 +366,10 @@ export function Explorer({
                 <span
                   className="box-border grid size-4.5 place-items-center rounded-md border-[1.5px]"
                   style={{
-                    borderColor: fl[k] ? "#111827" : "#9ca3af",
-                    background: fl[k] ? "#111827" : "#ffffff",
+                    borderColor: fl[k] ? "var(--color-ink)" : "#9ca3af",
+                    background: fl[k]
+                      ? "var(--color-ink)"
+                      : "var(--color-surface)",
                   }}
                 >
                   <svg
@@ -358,7 +377,7 @@ export function Explorer({
                     height="11"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#ffffff"
+                    stroke="var(--color-surface)"
                     strokeWidth="4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -367,13 +386,13 @@ export function Explorer({
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 </span>
-                {label}{" "}
+                {toggleLabel[k]}{" "}
                 <span className="text-faint">{byTipo.filter(f).length}</span>
               </button>
             ))}
           </div>
           <span role="status" className="font-display text-[17px] font-bold">
-            {plural(shown.length, "proyecto", "proyectos")}
+            {countOf(shown.length, words)}
           </span>
         </div>
       </div>
@@ -385,8 +404,8 @@ export function Explorer({
               key={c.label}
               type="button"
               onClick={() => removeChip(c.label, c.remove)}
-              aria-label={`Quitar filtro ${c.label}`}
-              className={`chip ${leaving.includes(c.label) ? "chip-out" : ""} inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border-0 bg-ink px-3 text-sm font-medium text-white`}
+              aria-label={e.removeFilter(c.label)}
+              className={`chip ${leaving.includes(c.label) ? "chip-out" : ""} inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border-0 bg-ink px-3 text-sm font-medium text-on-ink`}
             >
               {c.label}
               <span aria-hidden="true" className="opacity-70">
@@ -399,7 +418,7 @@ export function Explorer({
             onClick={clearAll}
             className="min-h-9 cursor-pointer border-0 bg-transparent px-2.5 text-sm font-semibold text-muted underline underline-offset-[3px]"
           >
-            Limpiar todo
+            {e.clearAll}
           </button>
         </div>
       )}
@@ -408,12 +427,10 @@ export function Explorer({
         <div className="box-border w-full flex-none rounded-[28px] bg-soft px-5 pt-5 pb-4 min-[900px]:sticky min-[900px]:top-4 min-[900px]:w-115">
           <div className="flex min-h-9 items-center justify-between gap-3 px-1.5">
             <span className="font-display text-[17px] font-bold">
-              {hover ? nameOf(hover) : "Elegí una provincia"}
+              {hover ? nameOf(hover) : e.pickProvince}
             </span>
             <span className="text-[13px] text-muted">
-              {hover
-                ? plural(hc, "proyecto", "proyectos")
-                : "Pasá el mouse o tocá el mapa"}
+              {hover ? countOf(hc, words) : e.hoverHint}
             </span>
           </div>
           <svg
@@ -421,7 +438,7 @@ export function Explorer({
             className={`map-3d block h-auto max-h-205 w-full overflow-visible ${mapPhase === "done" ? "" : `map-${mapPhase}`}`}
             viewBox="0 -10 440 1010"
             role="group"
-            aria-label="Mapa de Argentina por provincia. Usá también el selector de provincia."
+            aria-label={e.mapLabel}
             onMouseLeave={() => setHover(null)}
           >
             <g
@@ -431,13 +448,7 @@ export function Explorer({
               style={{ pointerEvents: "none" }}
             >
               {shapes.map((p) => (
-                <path
-                  key={p.id}
-                  d={p.d}
-                  fill="#aab4c6"
-                  stroke="#aab4c6"
-                  strokeWidth={1}
-                />
+                <path key={p.id} d={p.d} className="map-ext1" strokeWidth={1} />
               ))}
             </g>
             <g
@@ -447,28 +458,20 @@ export function Explorer({
               style={{ pointerEvents: "none" }}
             >
               {shapes.map((p) => (
-                <path
-                  key={p.id}
-                  d={p.d}
-                  fill="#c4ccda"
-                  stroke="#c4ccda"
-                  strokeWidth={1}
-                />
+                <path key={p.id} d={p.d} className="map-ext2" strokeWidth={1} />
               ))}
             </g>
             {shapes.map((p) => (
               <a
                 key={p.id}
-                href={`/provincia/${p.id}`}
+                href={href(`/provincia/${p.id}`)}
                 aria-label={p.name}
                 tabIndex={-1}
                 onClick={(e) => onMapClick(e, p.id)}
               >
                 <path
-                  className="map-prov"
+                  className={`map-prov ${fillFor(p.id)}`}
                   d={p.d}
-                  fill={fillFor(p.id)}
-                  stroke="#ffffff"
                   strokeWidth={1.1}
                   strokeLinejoin="round"
                   style={
@@ -482,32 +485,27 @@ export function Explorer({
             ))}
             {lifted.map((l) => (
               <g key={l.id}>
-                <path className="map-wall" d={l.d} fill={l.fill} />
+                <path className={`map-wall ${l.fill}`} d={l.d} />
                 <path
-                  className="map-lift"
+                  className={`map-lift ${l.fill}`}
                   d={l.d}
-                  fill={l.fill}
-                  stroke="#ffffff"
                   strokeWidth={1.4}
                   strokeLinejoin="round"
                 />
               </g>
             ))}
             {/* <a> común y no <Link>: está dentro del SVG y el clic no navega, solo filtra (ver onMapClick). */}
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
-              href="/provincia/caba"
+              href={href("/provincia/caba")}
               aria-label="Ciudad de Buenos Aires"
               tabIndex={-1}
               onClick={(e) => onMapClick(e, "caba")}
             >
               <circle
-                className="map-prov"
+                className={`map-prov map-caba ${fillFor("caba")}`}
                 cx={330}
                 cy={334}
                 r={7}
-                fill={fillFor("caba")}
-                stroke="#ffffff"
                 strokeWidth={2}
                 onMouseEnter={() => setHover("caba")}
               />
@@ -518,7 +516,7 @@ export function Explorer({
               fontFamily="Inter, sans-serif"
               fontSize={12}
               fontWeight={600}
-              fill="#111827"
+              className="fill-ink"
             >
               CABA
             </text>
@@ -527,23 +525,20 @@ export function Explorer({
               y={868}
               fontFamily="Inter, sans-serif"
               fontSize={11}
-              fill="#4b5563"
+              className="fill-muted"
             >
-              Islas Malvinas
+              {e.malvinas}
             </text>
           </svg>
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-1.5 pt-2.5 text-xs text-muted">
             {[
-              ["#e4e7ec", "Sin proyectos"],
-              ["#bcd0fb", "1–2"],
-              ["#7ea2f5", "3–5"],
-              ["#3e6ee8", "6 o más"],
+              [0, e.legendNone],
+              [1, "1–2"],
+              [2, "3–5"],
+              [3, e.legendMany],
             ].map(([c, l]) => (
               <span key={c} className="inline-flex items-center gap-1.5">
-                <span
-                  className="size-3 rounded-[3px]"
-                  style={{ background: c }}
-                />
+                <span className={`size-3 rounded-[3px] swatch-r${c}`} />
                 {l}
               </span>
             ))}
@@ -552,17 +547,17 @@ export function Explorer({
 
         <div className="min-w-0 flex-[1_1_560px]">
           {who && (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-ink px-5.5 py-4.5 text-white">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-ink px-5.5 py-4.5 text-on-ink">
               <span className="text-[15px]">
-                Perfil · <b className="font-display text-lg">{who}</b> ·{" "}
-                {plural(inSel.length, "proyecto", "proyectos")}
+                {e.profile} · <b className="font-display text-lg">{who}</b> ·{" "}
+                {countOf(inSel.length, words)}
               </span>
               <button
                 type="button"
                 onClick={() => setWho("")}
-                className="min-h-10 cursor-pointer rounded-full border-[1.5px] border-white bg-transparent px-3.5 text-sm font-semibold text-white"
+                className="min-h-10 cursor-pointer rounded-full border-[1.5px] border-on-ink bg-transparent px-3.5 text-sm font-semibold text-on-ink"
               >
-                Ver todos ✕
+                {e.seeAll}
               </button>
             </div>
           )}
@@ -583,16 +578,16 @@ export function Explorer({
                   <ellipse cx="12" cy="6" rx="7" ry="3" />
                   <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" />
                 </svg>
-                Datos abiertos para construir en {nameOf(sel)}:
+                {e.openDataFor(nameOf(sel))}
               </span>
               {[
                 ...provPortals.map((p) => ({ n: p.name, href: p.url! })),
-                { n: "datos.gob.ar (Nación)", href: "https://datos.gob.ar" },
+                { n: e.nationPortal, href: "https://datos.gob.ar" },
               ].map((o) => (
                 <a
                   key={o.href}
                   href={o.href}
-                  className="rounded-full bg-[#f3f4f6] px-3 py-1.5 text-sm font-medium no-underline"
+                  className="rounded-full bg-soft px-3 py-1.5 text-sm font-medium no-underline"
                 >
                   {o.n} ↗
                 </a>
@@ -637,30 +632,25 @@ export function Explorer({
           {shown.length === 0 && (
             <div className="rounded-[20px] border-[1.5px] border-dashed border-field px-7 py-10 text-center">
               <p className="m-0 font-display text-[22px] font-bold">
-                Todavía no hay proyectos de {nameOf(sel)}
+                {e.emptyTitle(nameOf(sel))}
               </p>
               <p className="mx-auto mt-2 mb-4.5 max-w-[40ch] text-[15px] text-muted">
-                ¿Conocés uno? Un mapa, una alerta, un archivo o una herramienta
-                hecha para la provincia.
+                {e.emptyText}
               </p>
               <Link
-                href="/sumar"
-                className="inline-flex rounded-full bg-accent px-5 py-3.25 font-semibold text-white no-underline hover:text-white"
+                href={href("/sumar")}
+                className="inline-flex rounded-full bg-accent px-5 py-3.25 font-semibold text-on-accent no-underline hover:text-on-accent"
               >
-                Sumá el primero
+                {e.emptyCta}
               </Link>
             </div>
           )}
 
           <div className="mt-18">
             <h3 className="mb-1 font-display text-[22px] font-bold">
-              En todo el país
+              {e.nationalTitle}
             </h3>
-            <p className="mb-4 text-[15px] text-muted">
-              Proyectos de alcance nacional en los que podés participar desde
-              cualquier provincia. Los que tienen base en Buenos Aires también
-              aparecen en CABA.
-            </p>
+            <p className="mb-4 text-[15px] text-muted">{e.nationalText}</p>
             <div className="flex flex-wrap gap-2">
               {national.map((p) => {
                 const inner = (
@@ -671,14 +661,16 @@ export function Explorer({
                     />
                     {p.name}
                     {p.tema && (
-                      <span className="font-normal text-muted">· {p.tema}</span>
+                      <span className="font-normal text-muted">
+                        · {temaLabel(lang, p.tema)}
+                      </span>
                     )}
                   </>
                 );
                 return (
                   <Link
                     key={p.id}
-                    href={`/proyecto/${p.slug}`}
+                    href={href(`/proyecto/${p.slug}`)}
                     className="inline-flex items-center gap-2 rounded-full border border-line bg-soft px-3.5 py-2 text-sm font-medium no-underline"
                   >
                     {inner}
@@ -688,9 +680,7 @@ export function Explorer({
             </div>
           </div>
           <p className="mt-7 max-w-[70ch] text-[13px] text-muted">
-            Primera carga armada a partir de notas de prensa de todo el país,
-            del mapeo nacional de ciencia ciudadana y del Civic Tech Field
-            Guide. Falta verificar los datos uno por uno.
+            {e.sourcesNote}
           </p>
         </div>
       </div>

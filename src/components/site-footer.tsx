@@ -1,77 +1,90 @@
 import Link from "next/link";
-import { LogoMark } from "./brand";
 import { PROVINCE_SHAPES } from "@/lib/geo";
+import { type Lang, i18n } from "@/lib/i18n";
+import { LogoMark } from "./brand";
 import { ReopenConsentButton } from "./cookie-consent";
+import { FooterWordmark } from "./footer-wordmark";
+import { LangSwitch } from "./lang-switch";
 
 const PROVINCES = [...PROVINCE_SHAPES].sort((a, b) =>
   a.name.localeCompare(b.name, "es"),
 );
 
-export function SiteFooter() {
+export function SiteFooter({ lang }: { lang: Lang }) {
+  const { t, href } = i18n(lang);
+  const f = t.footer;
   return (
     <footer className="border-t border-line-soft bg-soft">
       <div className="mx-auto flex max-w-310 flex-wrap gap-x-20 gap-y-12 px-8 pt-24">
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4.5">
           <Link
-            href="/"
-            aria-label="civictech.ar, inicio"
+            href={href("/")}
+            aria-label={f.home}
             className="inline-flex items-center gap-3 font-display text-2xl font-bold tracking-[-0.03em] text-ink no-underline"
           >
             <LogoMark size={44} />
             <span>
               civictech
-              <span className="mx-px inline-block size-1.75 rounded-full bg-accent align-middle" />
+              <span className="mx-px inline-block size-1.75 rounded-full bg-dot align-middle" />
               ar
             </span>
           </Link>
           <p className="m-0 max-w-[38ch] text-base leading-[1.55] text-muted">
-            El mapa de la tecnología cívica argentina. Una iniciativa abierta:
-            si falta un proyecto o hay un dato mal, avisanos.
+            {f.tagline}
           </p>
           <Link
-            href="/sumar"
-            className="self-start rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-white no-underline hover:text-white"
+            href={href("/sumar")}
+            className="self-start rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-on-ink no-underline hover:text-on-ink"
           >
-            Sumá un proyecto →
+            {t.common.sumarCtaArrow}
           </Link>
         </div>
         <nav
-          aria-label="Explorar"
+          aria-label={f.explore}
           className="flex flex-[0_1_160px] flex-col gap-3 text-[15px]"
         >
-          <span className="text-[13px] font-semibold text-muted">Explorar</span>
-          <Link href="/#mapa" className="no-underline">
-            El mapa
+          <span className="text-[13px] font-semibold text-muted">
+            {f.explore}
+          </span>
+          <Link href={href("/#mapa")} className="no-underline">
+            {f.theMap}
           </Link>
-          <Link href="/#que-es" className="no-underline">
-            Qué entra
+          <Link href={href("/#que-es")} className="no-underline">
+            {f.whatGoesIn}
           </Link>
-          <Link href="/problemas" className="no-underline">
-            Problemas sin resolver
+          <Link href={href("/problemas")} className="no-underline">
+            {f.problems}
           </Link>
-          <Link href="/#api" className="no-underline">
-            API abierta
+          <Link href={href("/proyecto-del-mes")} className="no-underline">
+            {f.archive}
           </Link>
-          <Link href="/sumar" className="no-underline">
-            Sumá un proyecto
+          <Link href={href("/#api")} className="no-underline">
+            {f.openApi}
+          </Link>
+          <Link href={href("/sumar")} className="no-underline">
+            {t.common.sumarCta}
           </Link>
         </nav>
         <div className="flex flex-[0_1_200px] flex-col gap-3 text-[15px]">
-          <span className="text-[13px] font-semibold text-muted">Contacto</span>
+          <span className="text-[13px] font-semibold text-muted">
+            {f.contact}
+          </span>
           <a href="mailto:hola@civictech.ar" className="no-underline">
             hola@civictech.ar
           </a>
         </div>
         <div className="flex flex-[0_1_240px] flex-col gap-3 text-[15px]">
-          <span className="text-[13px] font-semibold text-muted">Fuentes</span>
+          <span className="text-[13px] font-semibold text-muted">
+            {f.sources}
+          </span>
           <a href="https://www.naturalearthdata.com" className="no-underline">
-            Natural Earth (límites provinciales)
+            {f.naturalEarth}
           </a>
           <a
             href="https://www.argentina.gob.ar/mapeo-de-iniciativas"
             className="no-underline"
           >
-            Mapeo nacional de ciencia ciudadana
+            {f.citizenScience}
           </a>
           <a
             href="https://app.civictech.guide/place/argentina/r/recGOU66eUAwYGXhp"
@@ -79,17 +92,20 @@ export function SiteFooter() {
           >
             Civic Tech Field Guide
           </a>
-          <span className="text-muted">Notas de prensa de cada provincia</span>
+          <span className="text-muted">{f.press}</span>
         </div>
       </div>
-      <nav aria-label="Provincias" className="mx-auto max-w-310 px-8 pt-14">
+      <nav
+        aria-label={f.provincesLabel}
+        className="mx-auto max-w-310 px-8 pt-14"
+      >
         <span className="text-[13px] font-semibold text-muted">
-          Tecnología cívica por provincia
+          {f.byProvince}
         </span>
         <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[15px]">
           {PROVINCES.map((p) => (
             <li key={p.id}>
-              <Link href={`/provincia/${p.id}`} className="no-underline">
+              <Link href={href(`/provincia/${p.id}`)} className="no-underline">
                 {p.name}
               </Link>
             </li>
@@ -97,32 +113,26 @@ export function SiteFooter() {
         </ul>
       </nav>
       <div className="mx-auto max-w-310 overflow-hidden px-8">
-        <p
-          aria-hidden="true"
-          className="mt-14 mb-12 font-display text-[clamp(56px,11.5vw,164px)] leading-[0.9] font-bold tracking-[-0.06em] whitespace-nowrap text-ink"
-        >
-          civictech
-          <span className="mx-[0.04em] inline-block size-[0.16em] rounded-full bg-accent align-middle" />
-          ar
-        </p>
+        <FooterWordmark />
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-310 flex-wrap justify-between gap-x-6 gap-y-2 px-8 py-5 text-sm text-muted">
-          <span>Hecho en Santa Fe, para toda la Argentina.</span>
+          <span>{f.madeIn}</span>
           <nav
-            aria-label="Legales"
+            aria-label={f.legalLabel}
             className="flex flex-wrap items-center gap-x-5 gap-y-2"
           >
-            <Link href="/legales#terminos" className="no-underline">
-              Términos
+            <Link href={href("/legales#terminos")} className="no-underline">
+              {f.terms}
             </Link>
-            <Link href="/legales#privacidad" className="no-underline">
-              Privacidad
+            <Link href={href("/legales#privacidad")} className="no-underline">
+              {f.privacy}
             </Link>
-            <Link href="/legales#cookies" className="no-underline">
-              Cookies
+            <Link href={href("/legales#cookies")} className="no-underline">
+              {f.cookies}
             </Link>
             <ReopenConsentButton />
+            <LangSwitch className="font-semibold" />
             <span>© 2026 civictech.ar</span>
           </nav>
         </div>

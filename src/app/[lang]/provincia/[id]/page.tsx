@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Home } from "@/components/home";
 import { getProjects, getProvinces } from "@/lib/data";
+import { HTML_LANG, getDict, isLang, lp } from "@/lib/i18n";
 import { JsonLd, SITE, pageMeta } from "@/lib/seo";
 
 // Igual que en proyecto/[slug]: `params` fuera de <Suspense> para que una provincia inexistente devuelva 404.
@@ -14,8 +15,10 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/provincia/[id]">): Promise<Metadata> {
-  const { id } = await params;
+}: PageProps<"/[lang]/provincia/[id]">): Promise<Metadata> {
+  const { id, lang } = await params;
+  if (!isLang(lang)) return {};
+  const t = getDict(lang);
   const [provinces, projects] = await Promise.all([
     getProvinces(),
     getProjects(),
@@ -23,13 +26,11 @@ export async function generateMetadata({
   const prov = provinces.find((p) => p.id === id);
   if (!prov) return {};
   const n = projects.filter((p) => p.province_id === id).length;
-  const title = `Tecnología cívica en ${prov.name}`;
-  const description =
-    n > 0
-      ? `${n} ${n === 1 ? "proyecto" : "proyectos"} de tecnología cívica en ${prov.name}: mapas, alertas y herramientas hechas por vecinos, organizaciones y gobiernos.`
-      : `Todavía no hay proyectos de tecnología cívica de ${prov.name} en el mapa. Sumá el primero.`;
+  const title = t.meta.provTitle(prov.name);
+  const description = t.meta.provDescription(prov.name, n);
   return {
     ...pageMeta({
+      lang,
       title,
       description,
       path: `/provincia/${id}`,
@@ -40,15 +41,19 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({ params }: PageProps<"/provincia/[id]">) {
-  const { id } = await params;
+export default async function Page({
+  params,
+}: PageProps<"/[lang]/provincia/[id]">) {
+  const { id, lang } = await params;
+  if (!isLang(lang)) notFound();
+  const t = getDict(lang);
   const [provinces, projects] = await Promise.all([
     getProvinces(),
     getProjects(),
   ]);
   const prov = provinces.find((p) => p.id === id);
   if (!prov) notFound();
-  const url = `${SITE}/provincia/${id}`;
+  const url = `${SITE}${lp(lang, `/provincia/${id}`)}`;
   const here = projects.filter((p) => p.province_id === id);
   return (
     <>
@@ -63,7 +68,7 @@ export default async function Page({ params }: PageProps<"/provincia/[id]">) {
                   "@type": "ListItem",
                   position: 1,
                   name: "civictech.ar",
-                  item: SITE,
+                  item: `${SITE}${lp(lang, "/")}`,
                 },
                 {
                   "@type": "ListItem",
@@ -77,8 +82,8 @@ export default async function Page({ params }: PageProps<"/provincia/[id]">) {
               "@type": "CollectionPage",
               "@id": url,
               url,
-              name: `Tecnología cívica en ${prov.name}`,
-              inLanguage: "es-AR",
+              name: t.meta.provTitle(prov.name),
+              inLanguage: HTML_LANG[lang],
               isPartOf: { "@id": `${SITE}/#web` },
               about: {
                 "@type": "AdministrativeArea",
@@ -99,7 +104,7 @@ export default async function Page({ params }: PageProps<"/provincia/[id]">) {
           ],
         }}
       />
-      <Home initialProvince={id} />
+      <Home lang={lang} initialProvince={id} />
     </>
   );
 }

@@ -2,13 +2,14 @@ import Link from "next/link";
 import { getCurrentMonth, getPortals, getProjects } from "@/lib/data";
 import { PROVINCE_SHAPES } from "@/lib/geo";
 import { SITE } from "@/lib/seo";
-import { longMonth } from "@/lib/types";
+import { type Lang, i18n, longMonthL } from "@/lib/i18n";
 import { CopyButton } from "./copy-button";
 import { Explorer } from "./explorer";
 import { HeroNational, HeroProvince } from "./hero";
 import { NewsletterForm } from "./newsletter-form";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { ShareProvince } from "./share-province";
 
 const API_SAMPLE = `GET ${SITE}/api/proyectos
 
@@ -25,7 +26,14 @@ const API_SAMPLE = `GET ${SITE}/api/proyectos
 ]`;
 
 /** Home completa. La usan `/` y `/provincia/[id]` (con la provincia ya elegida). */
-export async function Home({ initialProvince }: { initialProvince?: string }) {
+export async function Home({
+  lang,
+  initialProvince,
+}: {
+  lang: Lang;
+  initialProvince?: string;
+}) {
+  const { t, href } = i18n(lang);
   const [projects, portals, month] = await Promise.all([
     getProjects(),
     getPortals(),
@@ -46,18 +54,23 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
     : 0;
 
   return (
-    <div className="min-h-screen bg-white text-ink">
-      <SiteHeader />
+    <div className="min-h-screen bg-surface text-ink">
+      <SiteHeader lang={lang} />
 
       <main>
         {prov ? (
           <HeroProvince
+            lang={lang}
             name={prov.name}
             count={inProv}
             national={nationalCount}
+            share={
+              <ShareProvince id={prov.id} name={prov.name} count={inProv} />
+            }
           />
         ) : (
           <HeroNational
+            lang={lang}
             total={projects.length}
             provsWith={provsWith}
             national={nationalCount}
@@ -66,14 +79,23 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
 
         {featured && (
           <section
-            aria-label="Proyecto del mes"
+            aria-label={t.home.featuredLabel}
             className="mx-auto max-w-310 px-8 pb-22"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-16 gap-y-10 rounded-4xl bg-soft px-[clamp(24px,4vw,56px)] py-12">
               <div className="min-w-0 flex-[1_1_420px]">
-                <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-ink">
-                  <span className="size-2 rounded-full bg-accent" />
-                  Proyecto del mes · {longMonth(featured.featured_month!)}
+                <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink">
+                    <span className="size-2 rounded-full bg-accent" />
+                    {t.home.featuredLabel} ·{" "}
+                    {longMonthL(lang, featured.featured_month!)}
+                  </span>
+                  <Link
+                    href={href("/proyecto-del-mes")}
+                    className="text-[13px] font-semibold text-muted"
+                  >
+                    {t.home.featuredArchive} →
+                  </Link>
                 </p>
                 <h2 className="font-display text-[40px] leading-[1.05] font-bold tracking-[-0.03em]">
                   {featured.name}
@@ -85,9 +107,10 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <a
                       href={featured.url}
-                      className="arrow-link rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-white no-underline hover:text-white"
+                      className="arrow-link rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-on-ink no-underline hover:text-on-ink"
                     >
-                      Visitar {featured.name} <span className="arrow">↗</span>
+                      {t.common.visitNamed(featured.name)}{" "}
+                      <span className="arrow">↗</span>
                     </a>
                   </div>
                 )}
@@ -106,28 +129,11 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
         <section id="que-es" className="border-y border-line-soft bg-soft">
           <div className="mx-auto grid max-w-310 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-x-14 gap-y-10 px-8 py-28">
             <h2 className="col-span-full font-display text-[40px] font-bold tracking-[-0.03em]">
-              Qué entra en el mapa
+              {t.home.whatTitle}
             </h2>
-            {[
-              [
-                "Resuelve algo de un lugar",
-                "Baches, inundaciones, patrimonio, transporte, ambiente: un problema concreto de una ciudad o provincia.",
-              ],
-              [
-                "Está online y es abierto",
-                "Cualquiera puede usarlo o consultarlo, sin pagar. Si usa datos públicos, mejor.",
-              ],
-              [
-                "Dice quién lo hace y si sigue vivo",
-                "Vecinos, emprendimientos, organizaciones, universidades, gobiernos o espacios políticos: todos entran, con una etiqueta clara. Cada ficha muestra si está activa, pausada o archivada, y cuándo la revisamos.",
-              ],
-              [
-                "Lo chequeamos solos",
-                "Una vez por semana un robot revisa que cada link responda. Si un proyecto deja de responder, pasa a “pausado” hasta que alguien confirme que sigue vivo.",
-              ],
-            ].map(([t, d]) => (
-              <div key={t}>
-                <h3 className="mb-2 font-display text-xl font-bold">{t}</h3>
+            {t.home.what.map(([title, d]) => (
+              <div key={title}>
+                <h3 className="mb-2 font-display text-xl font-bold">{title}</h3>
                 <p className="m-0 text-[15px] leading-[1.55] text-muted">{d}</p>
               </div>
             ))}
@@ -137,47 +143,47 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
         <section id="api" className="mx-auto max-w-310 scroll-mt-6 px-8 pt-30">
           <div className="flex flex-wrap items-start gap-x-16 gap-y-10">
             <div className="min-w-0 flex-[1_1_360px]">
-              <p className="mb-3 text-sm font-medium text-muted">API abierta</p>
+              <p className="mb-3 text-sm font-medium text-muted">
+                {t.home.apiKicker}
+              </p>
               <h2 className="font-display text-[40px] leading-[1.05] font-bold tracking-[-0.03em]">
-                El mapa también es un dato abierto
+                {t.home.apiTitle}
               </h2>
               <p className="mt-4 max-w-[46ch] text-[17px] leading-[1.65] text-muted">
-                Todo el directorio está disponible como JSON, sin registro.
-                Usalo para tu propio mapa, una investigación o un bot. Licencia
-                CC BY-NC-SA: citá la fuente y compartí igual.
+                {t.home.apiText}
               </p>
               <CopyButton
                 text={`${SITE}/api/proyectos`}
-                label="Copiar el endpoint"
+                label={t.home.apiCopy}
               />
             </div>
-            <pre className="m-0 min-w-0 flex-[1_1_520px] overflow-x-auto rounded-3xl bg-ink p-7 font-mono text-[13px] leading-[1.7] text-[#e5e7eb]">
+            <pre className="m-0 min-w-0 flex-[1_1_520px] overflow-x-auto rounded-3xl bg-[#0b0f1a] p-7 font-mono text-[13px] leading-[1.7] text-[#e5e7eb] dark:ring-1 dark:ring-line">
               {API_SAMPLE}
             </pre>
           </div>
         </section>
 
         <section id="suma" className="mx-auto max-w-310 px-8 py-30">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[36px] bg-ink px-[clamp(28px,5vw,64px)] py-18 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-[36px] bg-ink px-[clamp(28px,5vw,64px)] py-18 text-on-ink">
             <div className="min-w-0 flex-[1_1_420px]">
               <h2 className="font-display text-[40px] leading-[1.05] font-bold tracking-[-0.03em]">
-                ¿Hiciste algo para tu ciudad?
+                {t.home.ctaTitle}
               </h2>
-              <p className="mt-3 text-[17px] text-[#cbd2dc]">
-                Sumalo al mapa. Revisamos cada proyecto antes de publicarlo.
+              <p className="mt-3 text-[17px] text-on-ink-muted">
+                {t.home.ctaText}
               </p>
             </div>
             <Link
-              href="/sumar"
-              className="rounded-full bg-accent px-6.5 py-4 text-[17px] font-semibold text-white no-underline hover:text-white"
+              href={href("/sumar")}
+              className="rounded-full bg-accent px-6.5 py-4 text-[17px] font-semibold text-on-accent no-underline hover:text-on-accent"
             >
-              Sumá un proyecto →
+              {t.common.sumarCtaArrow}
             </Link>
           </div>
         </section>
       </main>
 
-      <SiteFooter />
+      <SiteFooter lang={lang} />
     </div>
   );
 }

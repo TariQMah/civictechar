@@ -51,23 +51,57 @@ export async function sendEmail(
   }
 }
 
-const firma = `\n\n—\ncivictech.ar · El mapa de la tecnología cívica argentina\n${SITE}`;
+const firma = {
+  es: `\n\n—\ncivictech.ar · El mapa de la tecnología cívica argentina\n${SITE}`,
+  en: `\n\n—\ncivictech.ar · The map of Argentina's civic tech\n${SITE}/en`,
+};
+
+type L = "es" | "en";
 
 export const mails = {
+  // El login es solo para el panel, que está en castellano.
   login: (link: string) => ({
     subject: "Tu link para entrar al panel de civictech.ar",
-    text: `Hola. Entrá al panel con este link (vale 15 minutos y sirve una sola vez):\n\n${link}\n\nSi no lo pediste vos, ignorá este mail.${firma}`,
+    text: `Hola. Entrá al panel con este link (vale 15 minutos y sirve una sola vez):\n\n${link}\n\nSi no lo pediste vos, ignorá este mail.${firma.es}`,
   }),
-  published: (name: string | null, project: string, place: string) => ({
-    subject: `Ya está ${project} en civictech.ar`,
-    text: `¡Hola${name ? " " + name : ""}!\n\nYa publicamos ${project} en el mapa de ${place}. Gracias por sumarlo.\n\nMiralo acá: ${SITE}\n\nSi hay algún dato para corregir, respondé este mail.${firma}`,
-  }),
-  rejected: (name: string | null, project: string, reason: string) => ({
-    subject: `Sobre ${project} en civictech.ar`,
-    text: `¡Hola${name ? " " + name : ""}!\n\nGracias por sumar ${project}. Por ahora no lo publicamos: ${reason}.\n\nSi te parece que es un error o querés agregar información, respondé este mail y lo vemos.${firma}`,
-  }),
-  welcome: (token: string) => ({
-    subject: "Ya estás suscripto a civictech.ar",
-    text: `¡Gracias por suscribirte! Una vez por mes te mandamos un proyecto de tecnología cívica de algún lugar del país.\n\nPara darte de baja: ${SITE}/newsletter/baja?token=${token}${firma}`,
-  }),
+  published: (
+    name: string | null,
+    project: string,
+    place: string,
+    lang: L = "es",
+  ) =>
+    lang === "en"
+      ? {
+          subject: `${project} is now on civictech.ar`,
+          text: `Hi${name ? " " + name : ""}!\n\nWe just published ${project} on the map of ${place}. Thanks for adding it.\n\nSee it here: ${SITE}/en\n\nIf anything needs fixing, just reply to this email.${firma.en}`,
+        }
+      : {
+          subject: `Ya está ${project} en civictech.ar`,
+          text: `¡Hola${name ? " " + name : ""}!\n\nYa publicamos ${project} en el mapa de ${place}. Gracias por sumarlo.\n\nMiralo acá: ${SITE}\n\nSi hay algún dato para corregir, respondé este mail.${firma.es}`,
+        },
+  rejected: (
+    name: string | null,
+    project: string,
+    reason: string,
+    lang: L = "es",
+  ) =>
+    lang === "en"
+      ? {
+          subject: `About ${project} on civictech.ar`,
+          text: `Hi${name ? " " + name : ""}!\n\nThanks for adding ${project}. We're not publishing it for now. Reason (in Spanish): ${reason}.\n\nIf you think this is a mistake or want to add more information, reply to this email and we'll take another look.${firma.en}`,
+        }
+      : {
+          subject: `Sobre ${project} en civictech.ar`,
+          text: `¡Hola${name ? " " + name : ""}!\n\nGracias por sumar ${project}. Por ahora no lo publicamos: ${reason}.\n\nSi te parece que es un error o querés agregar información, respondé este mail y lo vemos.${firma.es}`,
+        },
+  welcome: (token: string, lang: L = "es") =>
+    lang === "en"
+      ? {
+          subject: "You're subscribed to civictech.ar",
+          text: `Thanks for subscribing! Once a month we'll send you a civic tech project from somewhere in Argentina.\n\nTo unsubscribe: ${SITE}/en/newsletter/baja?token=${token}${firma.en}`,
+        }
+      : {
+          subject: "Ya estás suscripto a civictech.ar",
+          text: `¡Gracias por suscribirte! Una vez por mes te mandamos un proyecto de tecnología cívica de algún lugar del país.\n\nPara darte de baja: ${SITE}/newsletter/baja?token=${token}${firma.es}`,
+        },
 };

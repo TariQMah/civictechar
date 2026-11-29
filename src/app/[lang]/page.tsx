@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
 import { Home } from "@/components/home";
 import { getProjects } from "@/lib/data";
-import {
-  DATA_LICENSE,
-  HOME_DESCRIPTION,
-  JsonLd,
-  SITE,
-  SITE_NAME,
-  pageMeta,
-} from "@/lib/seo";
+import { HTML_LANG, getDict, isLang } from "@/lib/i18n";
+import { DATA_LICENSE, JsonLd, SITE, SITE_NAME, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = pageMeta({
-  description: HOME_DESCRIPTION,
-  path: "/",
-  ownImage: true,
-});
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  return pageMeta({
+    lang,
+    description: getDict(lang).meta.homeDescription,
+    path: "/",
+    ownImage: true,
+  });
+}
 
-export default async function Page() {
+export default async function Page({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLang(lang)) return null;
   const projects = await getProjects();
   const org = {
     "@type": "Organization",
@@ -36,7 +39,7 @@ export default async function Page() {
               "@id": `${SITE}/#web`,
               name: SITE_NAME,
               url: SITE,
-              inLanguage: "es-AR",
+              inLanguage: HTML_LANG[lang],
               publisher: { "@id": org["@id"] },
             },
             org,
@@ -68,7 +71,7 @@ export default async function Page() {
           ],
         }}
       />
-      <Home />
+      <Home lang={lang} />
     </>
   );
 }

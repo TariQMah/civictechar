@@ -2,6 +2,7 @@
 
 import { DEMO, db } from "@/lib/db";
 import { mails, sendEmail } from "@/lib/email";
+import { type Lang, getDict, isLang } from "@/lib/i18n";
 import {
   EMAIL_RE,
   HELP_OPTIONS,
@@ -33,26 +34,31 @@ async function humanCheck(token: string): Promise<boolean> {
 
 const fail = (error: string): Result => ({ ok: false, error });
 const ok = (): Result => (DEMO ? { ok: true, demo: true } : { ok: true });
+/** Los mensajes de error salen en el idioma de la página. */
+const errs = (lang: unknown) => getDict(isLang(lang) ? lang : "es").errors;
 
 // ───────────── Newsletter ─────────────
 
 export async function subscribeNewsletter(
   email: string,
   token = "",
+  lang: Lang = "es",
 ): Promise<Result> {
-  if (!EMAIL_RE.test(email.trim())) return fail("Revisá el email.");
-  if (!(await humanCheck(token)))
-    return fail("No pudimos verificar que no seas un robot.");
+  const er = errs(lang);
+  const l: Lang = isLang(lang) ? lang : "es";
+  if (!EMAIL_RE.test(email.trim())) return fail(er.email);
+  if (!(await humanCheck(token))) return fail(er.robot);
   if (DEMO) return ok();
   try {
     const [{ token }] =
       await db()`select subscribe_newsletter(${email.trim()}) as token`;
-    const m = mails.welcome(token);
+    await db()`update newsletter_subscribers set lang = ${l} where unsubscribe_token = ${token}::uuid`;
+    const m = mails.welcome(token, l);
     await sendEmail(email.trim(), m.subject, m.text);
     return ok();
   } catch (e) {
     console.error(e);
-    return fail("No pudimos suscribirte. Probá de nuevo.");
+    return fail(er.subscribe);
   }
 }
 
@@ -78,38 +84,39 @@ export type ProjectInput = {
 export async function submitProject(
   input: ProjectInput,
   token = "",
+  lang: Lang = "es",
 ): Promise<Result> {
+  const er = errs(lang);
   const miss: string[] = [];
-  if (!input.name.trim()) miss.push("el nombre");
-  if (!input.description.trim()) miss.push("qué problema resuelve");
-  if (!input.url.trim()) miss.push("el link");
-  if (!EMAIL_RE.test(input.email.trim())) miss.push("un email válido");
-  if (miss.length) return fail(`Falta completar ${miss.join(", ")}.`);
-  if (input.description.length > 160)
-    return fail("La descripción tiene que tener hasta 160 caracteres.");
-  if (!(input.tipo in TIPOS)) return fail("Elegí quién lo hace.");
+  if (!input.name.trim()) miss.push(er.fName);
+  if (!input.description.trim()) miss.push(er.fProblem);
+  if (!input.url.trim()) miss.push(er.fLink);
+  if (!EMAIL_RE.test(input.email.trim())) miss.push(er.fEmail);
+  if (miss.length) return fail(er.missing(miss));
+  if (input.description.length > 160) return fail(er.descLong);
+  if (!(input.tipo in TIPOS)) return fail(er.pickWho);
   if (
     input.help_wanted.some(
       (h) => !(HELP_OPTIONS as readonly string[]).includes(h),
     )
   )
-    return fail("Opción de ayuda inválida.");
-  if (!(await humanCheck(token)))
-    return fail("No pudimos verificar que no seas un robot.");
+    return fail(er.badHelp);
+  if (!(await humanCheck(token))) return fail(er.robot);
   if (DEMO) return ok();
 
   try {
-    await db()`
+    const [{ id }] = await db()`
       select submit_project(
         ${input.name}, ${input.url}, ${input.description}, ${input.province_id}, ${input.place},
         ${input.tema}, ${input.tipo}::project_type, ${input.status}::project_status,
         ${input.help_wanted}::text[], ${input.open_data}, ${input.repo_url},
         ${input.email}, ${input.role}::submitter_role, ${input.submitter_name}
-      )`;
+      ) as id`;
+    await db()`update project_submissions set lang = ${isLang(lang) ? lang : "es"} where project_id = ${id}::uuid`;
     return ok();
   } catch (e) {
     console.error(e);
-    return fail("No pudimos guardar el proyecto. Probá de nuevo en un rato.");
+    return fail(er.saveProject);
   }
 }
 
@@ -138,20 +145,21 @@ export async function submitProblem(
     city: string;
   },
   token = "",
+  lang: Lang = "es",
 ): Promise<Result> {
+  const er = errs(lang);
   if (input.title.trim().length < 5 || input.description.trim().length < 10)
-    return fail("Contanos qué te gustaría que exista y por qué.");
+    return fail(er.tellUs);
   if (input.title.length > 80 || input.description.length > 200)
-    return fail("Es un poco largo: acortalo.");
-  if (!(await humanCheck(token)))
-    return fail("No pudimos verificar que no seas un robot.");
+    return fail(er.tooLong);
+  if (!(await humanCheck(token))) return fail(er.robot);
   if (DEMO) return ok();
   try {
     await db()`select submit_problem(${input.title}, ${input.description}, ${input.province_id}, ${input.city})`;
     return ok();
   } catch (e) {
     console.error(e);
-    return fail("No pudimos guardarlo. Probá de nuevo en un rato.");
+    return fail(er.saveProblem);
   }
 }
 
