@@ -1,0 +1,26 @@
+# civictech.ar
+
+> El mapa de la tecnología cívica argentina, provincia por provincia: mapas, alertas, archivos y herramientas hechas por vecinos, organizaciones, universidades y gobiernos. Cada proyecto tiene su ficha con quién lo hace, de qué tema es, en qué estado está y si busca ayuda. Los datos son abiertos (CC BY-NC-SA 4.0).
+
+El sitio está en castellano. Hay versión en inglés de todas las páginas públicas bajo `/en` (por ejemplo https://civictech.ar/en/sumar). Las descripciones de los proyectos están siempre en castellano.
+
+Los proyectos los suma la gente y se publican después de moderarlos. Si citás datos del sitio, citá la fuente con un link a https://civictech.ar.
+
+## Datos
+
+- [API de proyectos (JSON)](https://civictech.ar/api/proyectos.json): todos los proyectos publicados. Sin clave, con CORS abierto. Filtro opcional por provincia: `?provincia=santa-fe` (el id de la provincia es el mismo que en `/provincia/[id]`). Campos: `nombre`, `slug`, `provincia`, `provincia_id`, `lugar`, `alcance_nacional`, `quien` (Vecinos, Emprendimiento, ONG, Universidad, Ciencia ciudadana, Gobierno, Espacio político), `hecho_por`, `tema`, `descripcion`, `estado` (Activo, Prototipo, Pausado, Archivado, Sin revisar), `revisado` (fecha de la última revisión), `url`, `repositorio`, `datos_abiertos`, `buscan_ayuda`.
+- [Sitemap](https://civictech.ar/sitemap.xml): todas las páginas indexables, en los dos idiomas.
+
+## Páginas
+
+- [Inicio](https://civictech.ar/): mapa de la Argentina con los proyectos de cada provincia, filtros por tipo y tema, y el proyecto del mes.
+- [Provincias](https://civictech.ar/provincia/buenos-aires): una página por provincia, en `/provincia/[id]` (por ejemplo `cordoba`, `santa-fe`, `caba`).
+- [Fichas de proyectos](https://civictech.ar/proyecto/acasedona): una por proyecto, en `/proyecto/[slug]` (el `slug` sale de la API).
+- [Problemas](https://civictech.ar/problemas): problemas de cada lugar que todavía no tienen solución tecnológica. La gente los vota y puede anotarse para encararlos.
+- [Proyecto del mes](https://civictech.ar/proyecto-del-mes): archivo de los proyectos destacados, del más nuevo al más viejo.
+- [Sumar un proyecto](https://civictech.ar/sumar): formulario para proponer un proyecto nuevo.
+
+## Optional
+
+- [Legales](https://civictech.ar/legales): privacidad, cookies, términos y licencia de los datos.
+- [English version](https://civictech.ar/en): la home en inglés.

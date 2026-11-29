@@ -21,6 +21,11 @@ export function proxy(request: NextRequest) {
   if (pathname === "/en" || pathname.startsWith("/en/"))
     return NextResponse.next();
 
+  // Las imágenes para compartir de /es/... son las que pone Next en og:image: no se redirigen
+  // (WhatsApp y otros no siguen redirecciones al leer la imagen).
+  if (pathname.startsWith("/es/") && pathname.endsWith("/opengraph-image"))
+    return NextResponse.next();
+
   if (pathname === "/es" || pathname.startsWith("/es/")) {
     const url = request.nextUrl.clone();
     url.pathname = pathname.slice(3) || "/";
