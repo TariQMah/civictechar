@@ -213,15 +213,6 @@
     scroll-margin-top: 32px;
   }
 
-  .lg-ph {
-    background: #fef3c7;
-    color: #92400e;
-    border-radius: 6px;
-    padding: 1px 6px;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-
   .lg-tbl {
     width: 100%;
     border-collapse: collapse;

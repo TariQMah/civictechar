@@ -13,10 +13,8 @@ export function LegalEs() {
 
         <h3>Quién es responsable</h3>
         <p>
-          civictech.ar es una iniciativa de{" "}
-          <span className="lg-ph">Nombre y apellido</span>, con domicilio en{" "}
-          <span className="lg-ph">Domicilio</span>, ciudad de Santa Fe. Para
-          cualquier tema de datos: <strong>hola@civictech.ar</strong>.
+          civictech.ar es una iniciativa de Ariel Benz, de la ciudad de Santa
+          Fe. Para cualquier tema de datos: <strong>hola@civictech.ar</strong>.
         </p>
 
         <h3>Qué datos juntamos</h3>

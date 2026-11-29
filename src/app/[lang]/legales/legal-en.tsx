@@ -17,10 +17,9 @@ export function LegalEn() {
 
         <h3>Who is responsible</h3>
         <p>
-          civictech.ar is an initiative of{" "}
-          <span className="lg-ph">Nombre y apellido</span>, with address at{" "}
-          <span className="lg-ph">Domicilio</span>, city of Santa Fe, Argentina.
-          For anything related to your data: <strong>hola@civictech.ar</strong>.
+          civictech.ar is an initiative of Ariel Benz, based in the city of
+          Santa Fe, Argentina. For anything related to your data:{" "}
+          <strong>hola@civictech.ar</strong>.
         </p>
 
         <h3>What data we collect</h3>
