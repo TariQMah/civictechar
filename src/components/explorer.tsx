@@ -135,6 +135,16 @@ export function Explorer({
     ...(q.trim() ? [{ label: `“${q.trim()}”`, remove: () => setQ("") }] : []),
     ...TOGGLES.filter(([k]) => fl[k]).map(([k, label]) => ({ label, remove: () => setFl({ ...fl, [k]: false }) })),
   ];
+  // El chip se achica antes de desaparecer; con "reducir movimiento" se saca al instante.
+  const [leaving, setLeaving] = useState<string[]>([]);
+  const removeChip = (label: string, remove: () => void) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return remove();
+    setLeaving((l) => [...l, label]);
+    setTimeout(() => {
+      remove();
+      setLeaving((l) => l.filter((x) => x !== label));
+    }, 160);
+  };
   const clearAll = () => {
     pickProvince(ALL);
     setTema("todos");
@@ -267,9 +277,9 @@ export function Explorer({
             <button
               key={c.label}
               type="button"
-              onClick={c.remove}
+              onClick={() => removeChip(c.label, c.remove)}
               aria-label={`Quitar filtro ${c.label}`}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border-0 bg-ink px-3 text-sm font-medium text-white"
+              className={`chip ${leaving.includes(c.label) ? "chip-out" : ""} inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border-0 bg-ink px-3 text-sm font-medium text-white`}
             >
               {c.label}
               <span aria-hidden="true" className="opacity-70">✕</span>

@@ -62,9 +62,9 @@ export async function Home({ initialProvince }: { initialProvince?: string }) {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <a
                       href={featured.url}
-                      className="rounded-full bg-ink px-5 py-[13px] text-[15px] font-semibold text-white no-underline hover:text-white"
+                      className="arrow-link rounded-full bg-ink px-5 py-[13px] text-[15px] font-semibold text-white no-underline hover:text-white"
                     >
-                      Visitar {featured.name} ↗
+                      Visitar {featured.name} <span className="arrow">↗</span>
                     </a>
                   </div>
                 )}

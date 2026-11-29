@@ -37,6 +37,7 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
   const [f, setF] = useState(blank);
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [done, setDone] = useState(false); // check verde antes de la pantalla de gracias
   const [pending, start] = useTransition();
   const set = <K extends keyof ReturnType<typeof blank>>(k: K, v: ReturnType<typeof blank>[K]) => {
     setF((prev) => ({ ...prev, [k]: v }));
@@ -105,8 +106,14 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             };
             start(async () => {
               const r = await submitProject(input, token);
-              if (r.ok) setSent(true);
-              else setError(r.error);
+              if (r.ok) {
+                setDone(true);
+                const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+                setTimeout(() => {
+                  setSent(true);
+                  setDone(false);
+                }, reduce ? 0 : 900);
+              } else setError(r.error);
             });
           }}
           className="flex min-w-0 flex-[1_1_600px] flex-col gap-14"
@@ -241,13 +248,21 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              disabled={pending}
-              className="min-h-[52px] cursor-pointer rounded-full border-0 bg-accent px-7 text-base font-semibold text-white disabled:opacity-60"
-            >
-              {pending ? "Enviando…" : "Sumar al mapa →"}
-            </button>
+            {done ? (
+              <span role="status" aria-label="Enviado" className="submit-done grid size-[52px] place-items-center rounded-full bg-[#16a34a]">
+                <svg className="draw-check" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+            ) : (
+              <button
+                type="submit"
+                disabled={pending}
+                className="min-h-[52px] cursor-pointer rounded-full border-0 bg-accent px-7 text-base font-semibold text-white disabled:opacity-60"
+              >
+                {pending ? "Enviando…" : "Sumar al mapa →"}
+              </button>
+            )}
             <span className="text-sm text-muted">
               No publicamos tu email. Al enviarlo aceptás los{" "}
               <Link href="/legales#terminos" className="text-muted">términos</Link> y la{" "}

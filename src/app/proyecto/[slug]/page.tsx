@@ -148,8 +148,8 @@ export default async function Page({ params }: PageProps<"/proyecto/[slug]">) {
             {(p.url || p.repo_url) && (
               <div className="mt-9 flex flex-wrap gap-3">
                 {p.url && (
-                  <a href={p.url} className="rounded-full bg-ink px-5 py-[13px] text-[15px] font-semibold text-white no-underline hover:text-white">
-                    Visitar {p.name} ↗
+                  <a href={p.url} className="arrow-link rounded-full bg-ink px-5 py-[13px] text-[15px] font-semibold text-white no-underline hover:text-white">
+                    Visitar {p.name} <span className="arrow">↗</span>
                   </a>
                 )}
                 {p.repo_url && (

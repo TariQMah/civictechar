@@ -94,17 +94,17 @@ export function ProjectCard({
             onClick={onLike}
             aria-pressed={liked}
             aria-label="Me sirvió"
-            className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold ${
+            className={`pop inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold ${
               liked ? "border-[1.5px] border-accent bg-accent-soft text-accent" : "border-[1.5px] border-line bg-white text-ink"
             }`}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
               <path d="M7 11v9H4v-9h3zm0 0 4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7" />
             </svg>
-            {likes}
+            <span className="pop-num">{likes}</span>
           </button>
           {p.url && (
-            <a href={p.url} className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold no-underline">
+            <a href={p.url} className="arrow-link inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold no-underline">
               Visitar
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M7 17 17 7M9 7h8v8" />

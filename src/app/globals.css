@@ -356,3 +356,88 @@ textarea.field {
     transform: translateY(24px);
   }
 }
+
+/* ───── Detalles chicos ───── */
+@media (prefers-reduced-motion: no-preference) {
+  /* "Me sirvió" y "a mí también": pop del ícono y saltito del número al marcar */
+  .pop[aria-pressed="true"] svg {
+    animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .pop[aria-pressed="true"] .pop-num {
+    display: inline-block;
+    animation: bump 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  /* Links "Visitar ↗": la flecha se corre en diagonal */
+  .arrow-link svg,
+  .arrow-link .arrow {
+    display: inline-block;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .arrow-link:hover svg,
+  .arrow-link:focus-visible svg,
+  .arrow-link:hover .arrow,
+  .arrow-link:focus-visible .arrow {
+    transform: translate(2px, -2px);
+  }
+
+  /* Chips de filtros activos */
+  .chip {
+    animation: chip-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .chip-out {
+    animation: chip-out 0.16s ease-in forwards;
+  }
+
+  /* "Sumar al mapa": check que se dibuja */
+  .submit-done {
+    animation: squeeze 0.3s ease;
+  }
+
+  .draw-check path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: draw 0.45s ease 0.1s forwards;
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.35) rotate(-8deg);
+  }
+}
+
+@keyframes bump {
+  35% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes chip-out {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes squeeze {
+  from {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
