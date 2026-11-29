@@ -345,8 +345,8 @@ export const en: Dict = {
     privacy: "Privacy",
     cookies: "Cookies",
     terms: "Terms of use",
-    spanishOnly:
-      "The legal text below is in Spanish: civictech.ar runs under Argentine law and the Spanish version is the one that applies. In short: we collect very little data, only to run the site; analytics only load if you accept them; and you can ask us to see, fix or delete your data at any time.",
+    translationNote:
+      "This is a translation to make it easier to read. civictech.ar runs under Argentine law, so if the English and Spanish versions differ, the Spanish one applies.",
   },
 
   archivo: {

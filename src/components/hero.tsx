@@ -148,7 +148,7 @@ export function HeroNational({
             value: (
               <>
                 <CountUp to={provsWith} />
-                <span className="text-[#9ca3af]">/24</span>
+                <span className="text-faint">/24</span>
               </>
             ),
             label: t.hero.statProvinces,

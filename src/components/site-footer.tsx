@@ -19,11 +19,11 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4.5">
           <Link
             href={href("/")}
-            aria-label={f.home}
             className="inline-flex items-center gap-3 font-display text-2xl font-bold tracking-[-0.03em] text-ink no-underline"
           >
             <LogoMark size={44} />
-            <span>
+            <span className="sr-only">{f.home}</span>
+            <span aria-hidden="true">
               civictech
               <span className="mx-px inline-block size-1.75 rounded-full bg-dot align-middle" />
               ar

@@ -284,7 +284,7 @@ export default async function Page({
               {pj.fixA}{" "}
               <a
                 href={`mailto:hola@civictech.ar?subject=${encodeURIComponent(pj.fixSubject(p.name))}`}
-                className="text-ink"
+                className="text-ink underline"
               >
                 {pj.fixLink}
               </a>{" "}

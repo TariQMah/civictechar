@@ -387,7 +387,7 @@ export function Explorer({
                   </svg>
                 </span>
                 {toggleLabel[k]}{" "}
-                <span className="text-faint">{byTipo.filter(f).length}</span>
+                <span className="text-muted">{byTipo.filter(f).length}</span>
               </button>
             ))}
           </div>

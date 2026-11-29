@@ -346,7 +346,7 @@ export const es = {
     privacy: "Privacidad",
     cookies: "Cookies",
     terms: "Términos de uso",
-    spanishOnly: "",
+    translationNote: "",
   },
 
   archivo: {

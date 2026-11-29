@@ -473,9 +473,9 @@ export function SumarForm({ provinces }: { provinces: Province[] }) {
           aria-label={s.previewLabel}
           className="box-border w-full flex-none rounded-[28px] bg-soft p-6.5 min-[1000px]:sticky min-[1000px]:top-6 min-[1000px]:w-105"
         >
-          <p className="mb-4 text-sm font-semibold text-muted">
+          <h2 className="mb-4 text-sm font-semibold text-muted">
             {s.previewTitle}
-          </p>
+          </h2>
           <article className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-5">
             <div className="flex items-center justify-between gap-2.5">
               <span
