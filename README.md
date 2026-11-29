@@ -45,6 +45,7 @@ cp .env.example .env.local
 | `/proyecto-del-mes`     | Archivo con todos los proyectos del mes, del más nuevo al más viejo                     |
 | `/legales`              | Privacidad, cookies y términos                                                          |
 | `/admin`                | Panel de moderación (login por link mágico, solo admins)                                |
+| `/admin/posts`          | Posts con #civictech que se muestran en la home (se eligen a mano)                      |
 | `/newsletter/baja`      | Baja del newsletter (link que va en cada mail)                                          |
 | `/api/proyectos`        | API pública en JSON (`/api/proyectos.json` también anda). Filtro: `?provincia=santa-fe` |
 | `/api/cron/check-links` | Robot semanal que revisa los links (Vercel Cron, ver `vercel.json`)                     |
@@ -70,6 +71,8 @@ Todas las páginas públicas existen también en inglés bajo `/en` (`/en/sumar`
 ## Actualizar la base
 
 Si ya tenías la base creada, corré `npm run db:migrate`: la migración `0002_lang.sql` guarda el idioma de quien suma un proyecto o se suscribe, para escribirle en ese idioma.
+
+La migración `0003_posts.sql` crea la tabla de posts de la barra "Lo que se dice de #civictech". Los posts se cargan en `/admin/posts` pegando el link de X: se leen con el oEmbed público de X (sin cuenta ni API paga). La barra aparece en la home cuando hay 4 posts visibles o más.
 
 ## Antes de publicar
 

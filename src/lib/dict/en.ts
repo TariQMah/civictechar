@@ -170,6 +170,46 @@ export const en: Dict = {
       "First batch put together from local press across the country, the national citizen science survey and the Civic Tech Field Guide. The data still needs to be checked one by one. Project descriptions are in Spanish.",
     descNote: "",
     seeMakerProjects: "See all their projects",
+    pagination: "Project pages",
+    showing: (a: number, b: number, n: number) => `Showing ${a}–${b} of ${n}`,
+    prevPage: "Previous page",
+    nextPage: "Next page",
+    pageN: (n: number) => `Page ${n}`,
+  },
+
+  race: {
+    kicker: "The province race",
+    title: "Which province builds the most for its people?",
+    text: "We count each province's projects. Per person, small provinces can win too.",
+    mode: "How to count",
+    total: "Total",
+    perPerson: "Per person",
+    perMillion: "per million",
+    seeAll: (n: number) => `See all ${n} provinces`,
+    seeLess: "Show less",
+    source: "Population: 2022 Census (INDEC).",
+    share: "Share the ranking",
+    copied: "Link copied!",
+    shareText:
+      "Which Argentine province builds the most civic tech? See the ranking on civictech.ar",
+    gapKicker: "Challenge",
+    gapTitle: (n: number) =>
+      n === 1
+        ? "1 province left to complete the map"
+        : `${n} provinces left to complete the map`,
+    gapProgress: (n: number) => `${n} of 24 provinces have projects`,
+    gapText:
+      "Nobody has added a project from these provinces yet. The first one from each stays on the map as a founder.",
+    gapZero: "0 projects",
+    gapCta: "Be the first",
+    gapOr: "Know one that already exists? Add it anyway, it counts too.",
+    complete: "All 24 provinces have projects!",
+  },
+
+  buzz: {
+    title: "What people are saying about",
+    more: "See more on X",
+    demo: "Demo mode: these posts are examples.",
   },
 
   share: {
@@ -292,6 +332,20 @@ export const en: Dict = {
     sending: "Sending…",
     submit: "Send problem",
     note: "We don't ask for your name. We review it before publishing.",
+    goal: 50,
+    goalLeft: (n: number) =>
+      n === 1
+        ? "1 vote left to open it as a challenge"
+        : `${n} votes left to open it as a challenge`,
+    goalOpen: "Open challenge: looking for someone to build it",
+    voted: (left: number) =>
+      left > 0
+        ? `Vote added! Share it: ${left} to go to open the challenge.`
+        : "Vote added! Share it so someone takes it on.",
+    shareText: (n: number, place: string, title: string) =>
+      `${n} ${n === 1 ? "person" : "people"} in ${place} want this: “${title}”. Does it happen to you too? Vote on civictech.ar`,
+    copyLink: "Copy link",
+    copied: "Copied ✓",
   },
 
   project: {

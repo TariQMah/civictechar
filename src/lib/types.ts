@@ -46,6 +46,16 @@ export type Problem = {
 };
 
 export type Province = { id: string; name: string };
+
+/** Post de redes con #civictech elegido a mano para la home. */
+export type Post = {
+  id: string;
+  url: string;
+  author_name: string;
+  handle: string | null;
+  body: string;
+  posted_on: string | null;
+};
 export type Portal = { province_id: string; name: string; url: string | null };
 
 export const TIPOS: Record<Tipo, { ink: string; tint: string; dot: string }> = {

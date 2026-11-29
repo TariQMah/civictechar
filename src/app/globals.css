@@ -792,3 +792,110 @@
     fill-opacity: 1;
   }
 }
+
+/* ───── Carrera por provincia y desafío ───── */
+.rk-row {
+  transition: background-color 0.15s ease;
+}
+.rk-row:hover {
+  background: var(--color-soft);
+}
+.rk-r1 {
+  background: var(--map-r1);
+}
+.rk-r2 {
+  background: var(--map-r2);
+}
+.gap-outline {
+  fill: none;
+  stroke: var(--color-on-ink);
+  stroke-dasharray: 0.04 0.025;
+  stroke-linejoin: round;
+}
+
+/* ───── Barra de posts con #civictech ───── */
+.bz-row {
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+}
+.bz-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  padding: 0 8px;
+}
+.bz-track > .contents {
+  display: contents;
+}
+.bz-row:hover .bz-track,
+.bz-row:focus-within .bz-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rk-bar {
+    transform-origin: left;
+    animation: rk-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .gap-dot {
+    animation: gap-blink 1.6s ease-in-out infinite;
+  }
+  .gap-outline {
+    animation: gap-march 6s linear infinite;
+  }
+  .bz-track {
+    animation: bz-scroll 70s linear infinite;
+  }
+  .bz-rev .bz-track {
+    animation-direction: reverse;
+    animation-duration: 85s;
+  }
+  .goal-bar {
+    transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .goal-live {
+    animation: gap-blink 1.4s ease-in-out infinite;
+  }
+  .vote-thanks {
+    animation: vote-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-row {
+    overflow-x: auto;
+  }
+}
+
+@keyframes rk-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes gap-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes gap-march {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes bz-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes vote-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

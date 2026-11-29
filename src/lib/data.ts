@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { DEMO, db } from "./db";
 import { PROVINCE_SHAPES } from "./geo";
 import demoProjects from "./demo-projects.json";
-import type { Portal, Problem, Project, Province } from "./types";
+import type { Portal, Post, Problem, Project, Province } from "./types";
 
 const DEMO_PROBLEMS: Problem[] = [
   {
@@ -100,6 +100,57 @@ const DEMO_PORTALS: Portal[] = [
   { province_id: "la-pampa", name: "IDE Santa Rosa", url: null },
 ];
 
+/** Solo en modo demo (sin base): posts de ejemplo para ver la barra de #civictech. */
+const DEMO_POSTS: Post[] = [
+  [
+    "Vecina de Rosario",
+    "@vecina_rsf",
+    "Cargué el bache de mi cuadra en 30 segundos y al otro día ya tenía 12 votos.",
+  ],
+  [
+    "Dev en Neuquén",
+    "@nqn_dev",
+    "Armamos un bot que avisa cuándo sube el río. Lo sumamos al mapa y nos escribieron de dos municipios.",
+  ],
+  [
+    "Profe de Salta",
+    "@profe_datos",
+    "Usé la API abierta en clase: cada grupo eligió un proyecto de su provincia y lo analizó.",
+  ],
+  [
+    "Club de datos Córdoba",
+    "@datoscba",
+    "Este finde hackatón: elegimos tres problemas de la sección Problemas sin resolver para encarar.",
+  ],
+  [
+    "Periodista en Jujuy",
+    "@jujuy_datos",
+    "Jujuy tiene 2 proyectos cívicos en el mapa. Tenemos que ser más. ¿Quién se suma?",
+  ],
+  [
+    "Estudiante UNL",
+    "@sofi_unl",
+    "Nuestro relevamiento de casas abandonadas llegó al proyecto del mes.",
+  ],
+  [
+    "ONG de Corrientes",
+    "@ong_ctes",
+    "Las farmacias de turno siguen siendo un misterio. Votá el problema y ayudanos a que alguien lo resuelva.",
+  ],
+  [
+    "Diseñadora en Ushuaia",
+    "@tdf_design",
+    "Tierra del Fuego primera en proyectos por habitante. Chiquitos pero picantes.",
+  ],
+].map(([author_name, handle, body], i) => ({
+  id: `demo-${i}`,
+  url: "https://x.com/search?q=%23civictech",
+  author_name,
+  handle,
+  body,
+  posted_on: null,
+}));
+
 /** Las filas de postgres.js traen metadatos extra: las paso a objetos planos para la caché. */
 const plain = <T>(rows: readonly T[]): T[] => rows.map((r) => ({ ...r }));
 
@@ -162,5 +213,18 @@ export async function getPortals(): Promise<Portal[]> {
     await db()<
       Portal[]
     >`select province_id, name, url from open_data_portals order by name`,
+  );
+}
+
+/** Posts con #civictech que se muestran en la home (los elige un admin en /admin/posts). */
+export async function getPosts(): Promise<Post[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("posts");
+  if (DEMO) return DEMO_POSTS;
+  return plain(
+    await db()<Post[]>`
+    select id, url, author_name, handle, body, posted_on::text
+    from posts where visible order by posted_on desc nulls last, created_at desc limit 20`,
   );
 }

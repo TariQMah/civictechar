@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getCurrentMonth, getPortals, getProjects } from "@/lib/data";
+import { getCurrentMonth, getPortals, getPosts, getProjects } from "@/lib/data";
+import { DEMO } from "@/lib/db";
 import { PROVINCE_SHAPES } from "@/lib/geo";
 import { SITE } from "@/lib/seo";
 import { type Lang, i18n, longMonthL } from "@/lib/i18n";
@@ -7,6 +8,10 @@ import { CopyButton } from "./copy-button";
 import { Explorer } from "./explorer";
 import { HeroNational, HeroProvince } from "./hero";
 import { NewsletterForm } from "./newsletter-form";
+import { Buzz } from "./buzz";
+import { ProvinceRace } from "./province-race";
+import { fitOutline } from "@/lib/outline";
+import { POPULATION } from "@/lib/population";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { ShareProvince } from "./share-province";
@@ -34,14 +39,29 @@ export async function Home({
   initialProvince?: string;
 }) {
   const { t, href } = i18n(lang);
-  const [projects, portals, month] = await Promise.all([
+  const [projects, portals, month, posts] = await Promise.all([
     getProjects(),
     getPortals(),
     getCurrentMonth(),
+    getPosts(),
   ]);
   const located = projects.filter((p) => p.province_id);
   const provsWith = new Set(located.map((p) => p.province_id)).size;
   const nationalCount = projects.filter((p) => p.is_national).length;
+  const raceRows = PROVINCE_SHAPES.map((s) => ({
+    id: s.id,
+    name: s.id === "caba" ? "CABA" : s.name,
+    count: located.filter((p) => p.province_id === s.id).length,
+    pop: POPULATION[s.id] ?? 1,
+  }));
+  const gaps = PROVINCE_SHAPES.filter(
+    (s) => !located.some((p) => p.province_id === s.id),
+  ).map((s) => ({
+    id: s.id,
+    name: s.name,
+    d: s.d,
+    ...fitOutline(s.d, 56, 1.6),
+  }));
   // El destacado del mes actual o, si no hay, el último anterior. Los meses futuros esperan su turno.
   const featured = projects
     .filter((p) => p.featured_month && p.featured_month.slice(0, 10) <= month)
@@ -125,6 +145,10 @@ export async function Home({
           portals={portals}
           initialProvince={initialProvince}
         />
+
+        <ProvinceRace rows={raceRows} gaps={gaps} />
+
+        <Buzz lang={lang} posts={posts} demo={DEMO} />
 
         <section id="que-es" className="border-y border-line-soft bg-soft">
           <div className="mx-auto grid max-w-310 grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-x-14 gap-y-10 px-8 py-28">

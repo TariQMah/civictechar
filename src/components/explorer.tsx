@@ -27,6 +27,18 @@ const selectCls =
 const labelCls =
   "flex min-w-0 flex-col gap-2 text-[13px] font-medium text-muted";
 
+const PER_PAGE = 12;
+
+/** Pone (o saca) ?pagina= en la URL sin recargar. `push` suma una entrada al historial. */
+function setUrlPage(n: number, push = false) {
+  const u = new URL(location.href);
+  if (n > 1) u.searchParams.set("pagina", String(n));
+  else u.searchParams.delete("pagina");
+  if (u.href === location.href) return;
+  if (push) history.pushState(history.state, "", u);
+  else history.replaceState(history.state, "", u);
+}
+
 export function Explorer({
   projects,
   portals,
@@ -158,6 +170,49 @@ export function Explorer({
   const tsel = tipos.includes(tipo) ? tipo : "Todos";
   const byTipo = inSel.filter((p) => tsel === "Todos" || p.tipo === tsel);
   const shown = byTipo.filter((p) => TOGGLES.every(([k, f]) => !fl[k] || f(p)));
+
+  // Paginación: 12 fichas por página. Cualquier cambio de filtro vuelve a la primera.
+  const filterKey = [
+    sel,
+    tema,
+    tipo,
+    q.trim(),
+    who,
+    ...TOGGLES.map(([k]) => (fl[k] ? k : "")),
+  ].join("|");
+  const [pg, setPg] = useState({ key: filterKey, n: 1 });
+  const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
+  const page = pg.key === filterKey ? Math.min(pg.n, pages) : 1;
+  const pageItems = shown.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const listTop = useRef<HTMLDivElement>(null);
+  const keyRef = useRef(filterKey);
+  useEffect(() => {
+    keyRef.current = filterKey;
+  }, [filterKey]);
+
+  // La página va en la URL (?pagina=3) para poder compartirla y volver con "atrás".
+  useEffect(() => {
+    const read = () => {
+      const n = Number(new URLSearchParams(location.search).get("pagina"));
+      setPg({ key: keyRef.current, n: Number.isInteger(n) && n > 1 ? n : 1 });
+    };
+    read();
+    addEventListener("popstate", read);
+    return () => removeEventListener("popstate", read);
+  }, []);
+  useEffect(() => {
+    setUrlPage(page);
+  }, [page]);
+
+  const goPage = (n: number) => {
+    setUrlPage(n, true);
+    setPg({ key: filterKey, n });
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    listTop.current?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
+  };
   const temas = Array.from(
     new Set(located.map((p) => p.tema).filter(Boolean) as string[]),
   ).sort((a, b) => a.localeCompare(b, "es"));
@@ -604,10 +659,12 @@ export function Explorer({
               qn,
               who,
               ...TOGGLES.map(([k]) => (fl[k] ? k : "")),
+              page,
             ].join("|")}
-            className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-7"
+            ref={listTop}
+            className="grid scroll-mt-6 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-7"
           >
-            {shown.map((p, i) => (
+            {pageItems.map((p, i) => (
               <div
                 key={p.id}
                 className="reveal"
@@ -634,6 +691,17 @@ export function Explorer({
               </div>
             ))}
           </div>
+
+          {pages > 1 && (
+            <Pagination
+              page={page}
+              pages={pages}
+              from={(page - 1) * PER_PAGE + 1}
+              to={Math.min(page * PER_PAGE, shown.length)}
+              total={shown.length}
+              onGo={goPage}
+            />
+          )}
 
           {shown.length === 0 && (
             <div className="rounded-[20px] border-[1.5px] border-dashed border-field px-7 py-10 text-center">
@@ -691,5 +759,92 @@ export function Explorer({
         </div>
       </div>
     </section>
+  );
+}
+
+/** Números de página compactos: 1 … 4 5 6 … 12 */
+function pageList(page: number, pages: number): (number | "…")[] {
+  const set = new Set([1, pages, page - 1, page, page + 1]);
+  const nums = [...set]
+    .filter((n) => n >= 1 && n <= pages)
+    .sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  nums.forEach((n, i) => {
+    if (i && n - nums[i - 1] > 1) out.push("…");
+    out.push(n);
+  });
+  return out;
+}
+
+function Pagination({
+  page,
+  pages,
+  from,
+  to,
+  total,
+  onGo,
+}: {
+  page: number;
+  pages: number;
+  from: number;
+  to: number;
+  total: number;
+  onGo: (n: number) => void;
+}) {
+  const { t } = useI18n();
+  const e = t.explorer;
+  const btn =
+    "grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-full border-[1.5px] px-3 text-[15px] font-semibold disabled:cursor-default disabled:opacity-35";
+  return (
+    <nav
+      aria-label={e.pagination}
+      className="mt-10 flex flex-wrap items-center justify-between gap-4"
+    >
+      <p className="text-sm text-muted" aria-live="polite">
+        {e.showing(from, to, total)}
+      </p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onGo(page - 1)}
+          disabled={page === 1}
+          aria-label={e.prevPage}
+          className={`${btn} border-line bg-surface text-ink`}
+        >
+          ←
+        </button>
+        {pageList(page, pages).map((n, i) =>
+          n === "…" ? (
+            <span key={`d${i}`} className="px-1 text-muted" aria-hidden="true">
+              …
+            </span>
+          ) : (
+            <button
+              key={n}
+              type="button"
+              onClick={() => onGo(n)}
+              aria-current={n === page ? "page" : undefined}
+              aria-label={e.pageN(n)}
+              className={`${btn} ${
+                n === page
+                  ? "border-ink bg-ink text-on-ink"
+                  : "border-transparent bg-transparent text-ink hover:border-line"
+              }`}
+            >
+              {n}
+            </button>
+          ),
+        )}
+        <button
+          type="button"
+          onClick={() => onGo(page + 1)}
+          disabled={page === pages}
+          aria-label={e.nextPage}
+          className={`${btn} border-line bg-surface text-ink`}
+        >
+          →
+        </button>
+      </div>
+    </nav>
   );
 }

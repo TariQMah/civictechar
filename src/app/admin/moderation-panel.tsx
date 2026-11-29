@@ -213,7 +213,13 @@ export function ModerationPanel({
           <span className="rounded-full bg-white/12 px-3 py-1.25 text-sm font-semibold">
             Moderación
           </span>
-          <span className="ml-auto text-sm text-[#cbd2dc]">{admin}</span>
+          <Link
+            href="/admin/posts"
+            className="ml-auto text-sm font-semibold text-white no-underline hover:text-white"
+          >
+            Posts de la home
+          </Link>
+          <span className="text-sm text-[#cbd2dc]">{admin}</span>
           {!demo && (
             <form action={signOut}>
               <button className="cursor-pointer border-0 bg-transparent p-0 text-sm text-[#cbd2dc] underline">

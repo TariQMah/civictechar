@@ -171,6 +171,46 @@ export const es = {
       "Primera carga armada a partir de notas de prensa de todo el país, del mapeo nacional de ciencia ciudadana y del Civic Tech Field Guide. Falta verificar los datos uno por uno.",
     descNote: "",
     seeMakerProjects: "Ver todos sus proyectos",
+    pagination: "Páginas de proyectos",
+    showing: (a: number, b: number, n: number) => `Mostrando ${a}–${b} de ${n}`,
+    prevPage: "Página anterior",
+    nextPage: "Página siguiente",
+    pageN: (n: number) => `Página ${n}`,
+  },
+
+  race: {
+    kicker: "La carrera por provincia",
+    title: "¿Qué provincia construye más para su gente?",
+    text: "Contamos los proyectos de cada provincia. Por habitante, las provincias chicas también pueden ganar.",
+    mode: "Cómo contar",
+    total: "Total",
+    perPerson: "Por habitante",
+    perMillion: "por millón",
+    seeAll: (n: number) => `Ver las ${n} provincias`,
+    seeLess: "Ver menos",
+    source: "Población: Censo 2022 (INDEC).",
+    share: "Compartir el ranking",
+    copied: "¡Link copiado!",
+    shareText:
+      "¿Qué provincia construye más tecnología cívica? Mirá el ranking en civictech.ar",
+    gapKicker: "Desafío",
+    gapTitle: (n: number) =>
+      n === 1
+        ? "Falta 1 provincia para completar el mapa"
+        : `Faltan ${n} provincias para completar el mapa`,
+    gapProgress: (n: number) => `${n} de 24 provincias con proyectos`,
+    gapText:
+      "Todavía nadie cargó un proyecto de estas provincias. El primero de cada una queda en el mapa como fundador.",
+    gapZero: "0 proyectos",
+    gapCta: "Sé el primero",
+    gapOr: "¿Conocés uno que ya exista? Sumalo igual, también cuenta.",
+    complete: "¡Las 24 provincias tienen proyectos!",
+  },
+
+  buzz: {
+    title: "Lo que se dice de",
+    more: "Ver más en X",
+    demo: "Modo demo: los posts son ejemplos.",
   },
 
   share: {
@@ -293,6 +333,20 @@ export const es = {
     sending: "Enviando…",
     submit: "Enviar problema",
     note: "No pedimos tu nombre. Lo revisamos antes de publicarlo.",
+    goal: 50,
+    goalLeft: (n: number) =>
+      n === 1
+        ? "Falta 1 voto para abrirlo como desafío"
+        : `Faltan ${n} votos para abrirlo como desafío`,
+    goalOpen: "Desafío abierto: buscamos quién lo haga",
+    voted: (left: number) =>
+      left > 0
+        ? `¡Sumaste tu voto! Compartilo: faltan ${left} para abrir el desafío.`
+        : "¡Sumaste tu voto! Compartilo para que alguien lo encare.",
+    shareText: (n: number, place: string, title: string) =>
+      `${n} ${n === 1 ? "persona" : "personas"} en ${place} quieren esto: “${title}”. ¿Te pasa también? Votá en civictech.ar`,
+    copyLink: "Copiar link",
+    copied: "Copiado ✓",
   },
 
   project: {

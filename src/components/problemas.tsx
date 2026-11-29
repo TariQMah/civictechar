@@ -17,7 +17,8 @@ export function Problemas({
   problems: Problem[];
   provinces: Province[];
 }) {
-  const { lang, t } = useI18n();
+  const { lang, t, href } = useI18n();
+  const [origin, setOrigin] = useState("https://civictech.ar");
   const pr = t.problemas;
   const [fProv, setFProv] = useState("todas");
   const [order, setOrder] = useState<"votos" | "nuevos">("votos");
@@ -32,12 +33,16 @@ export function Problemas({
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const [pending, start] = useTransition();
+  // Problema recién votado: muestra el aviso para compartir. `copied`: link copiado.
+  const [just, setJust] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     const v = loadVoter();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMine({ votes: v.votes, takes: v.takes });
     setAtLoad({ votes: v.votes, takes: v.takes });
+    setOrigin(location.origin);
   }, []);
 
   const toggle = (kind: "votes" | "takes", id: string) => {
@@ -46,6 +51,7 @@ export function Problemas({
     if (on) next[id] = true;
     else delete next[id];
     setMine({ ...mine, [kind]: next });
+    if (kind === "votes") setJust(on ? id : null);
     const v = markVoter(kind, id, on);
     start(async () => {
       await toggleProblem(kind === "votes" ? "vote" : "take", id, v.id);
@@ -115,7 +121,8 @@ export function Problemas({
             return (
               <article
                 key={x.id}
-                className="card-hover flex items-start gap-6 rounded-3xl border border-line bg-surface p-7"
+                id={`p${x.id}`}
+                className="card-hover flex scroll-mt-6 items-start gap-6 rounded-3xl border border-line bg-surface p-7"
               >
                 <button
                   type="button"
@@ -164,6 +171,18 @@ export function Problemas({
                   <p className="m-0 text-[15px] leading-[1.65] text-muted">
                     {x.description}
                   </p>
+                  <Goal
+                    votes={x.votes}
+                    showThanks={just === x.id && voted}
+                    link={`${origin}${href("/problemas")}#p${x.id}`}
+                    text={pr.shareText(
+                      x.votes,
+                      x.city || x.province_name,
+                      x.title,
+                    )}
+                    copied={copied === x.id}
+                    onCopied={() => setCopied(x.id)}
+                  />
                   <div className="mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-3.5">
                     <span className="text-[13px] text-muted">
                       {pr.takers(x.takers)}
@@ -308,5 +327,93 @@ export function Problemas({
         )}
       </aside>
     </div>
+  );
+}
+
+/** Barra hacia la meta de votos y, después de votar, el aviso para compartir. */
+function Goal({
+  votes,
+  showThanks,
+  link,
+  text,
+  copied,
+  onCopied,
+}: {
+  votes: number;
+  showThanks: boolean;
+  link: string;
+  text: string;
+  copied: boolean;
+  onCopied: () => void;
+}) {
+  const { t } = useI18n();
+  const pr = t.problemas;
+  const left = Math.max(0, pr.goal - votes);
+  const open = left === 0;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      onCopied();
+    } catch {}
+  };
+  return (
+    <>
+      <div className="mt-0.5 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3 text-[13px]">
+          <span
+            className={`inline-flex items-center gap-2 font-semibold ${open ? "text-accent" : "text-body"}`}
+          >
+            {open && (
+              <span className="goal-live size-2 rounded-full bg-current" />
+            )}
+            {open ? pr.goalOpen : pr.goalLeft(left)}
+          </span>
+          <span className="text-muted tabular-nums">
+            {votes} / {pr.goal}
+          </span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-line-soft">
+          <span
+            className={`goal-bar block h-full rounded-full ${open ? "bg-accent" : "rk-r2"}`}
+            style={{ width: `${Math.min(100, (votes / pr.goal) * 100)}%` }}
+          />
+        </div>
+      </div>
+      {showThanks && (
+        <div
+          role="status"
+          className="vote-thanks flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-2xl bg-accent-soft px-4 py-3.5"
+        >
+          <span className="text-sm font-semibold text-accent">
+            {pr.voted(left)}
+          </span>
+          <span className="flex gap-2">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-ink px-3.5 py-2 text-[13px] font-semibold text-on-ink no-underline hover:text-on-ink"
+            >
+              WhatsApp
+            </a>
+            <a
+              href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border-[1.5px] border-ink px-3.5 py-1.5 text-[13px] font-semibold text-ink no-underline hover:text-ink"
+            >
+              X
+            </a>
+            <button
+              type="button"
+              onClick={copy}
+              className="cursor-pointer rounded-full border-[1.5px] border-field bg-transparent px-3.5 py-1.5 text-[13px] font-semibold text-ink"
+            >
+              {copied ? pr.copied : pr.copyLink}
+            </button>
+          </span>
+        </div>
+      )}
+    </>
   );
 }
