@@ -38,7 +38,12 @@ const PROVINCES = new Set([
 /** /provincia/narnia → la ruta comodín de [lang], que responde 404. */
 function unknownProvince(path: string) {
   const m = path.match(/^\/provincia\/([^/]+)\/?$/);
-  return m !== null && !PROVINCES.has(decodeURIComponent(m[1]));
+  if (!m) return false;
+  try {
+    return !PROVINCES.has(decodeURIComponent(m[1]));
+  } catch {
+    return true; // un % mal armado (/provincia/%E0): tampoco es una provincia
+  }
 }
 
 export function proxy(request: NextRequest) {
