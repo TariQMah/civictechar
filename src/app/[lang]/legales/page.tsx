@@ -21,7 +21,6 @@ export async function generateMetadata({
   });
 }
 
-// TODO antes de publicar: completar nombre y domicilio (marcados en amarillo) y hacerlo revisar por un abogado.
 // El texto está en legal-es.tsx (la versión que vale) y legal-en.tsx (traducción): si cambia uno, cambiar el otro.
 
 export default async function Page({ params }: PageProps<"/[lang]/legales">) {
