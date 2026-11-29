@@ -20,7 +20,9 @@ export async function generateMetadata({
     ...pageMeta({
       lang,
       title: t.meta.problemasTitle,
-      description: t.meta.problemasDescription,
+      description: PROBLEMAS_ABIERTO
+        ? t.meta.problemasDescription
+        : t.meta.problemasSoonDescription,
       path: "/problemas",
     }),
     // Mientras la sección no abre, la página "Próximamente" no se indexa.

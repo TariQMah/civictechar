@@ -12,6 +12,8 @@ export const en: Dict = {
     problemasTitle: "Unsolved problems",
     problemasDescription:
       "What your city needs and nobody has built yet. Vote, suggest and take on a problem.",
+    problemasSoonDescription:
+      "Coming soon: the problems in your city that still have no tool, so someone can take them on. Sign up and we'll let you know when it opens.",
     legalesTitle: "Terms, privacy and cookies",
     legalesDescription:
       "How civictech.ar works, what data we collect and which cookies we use.",

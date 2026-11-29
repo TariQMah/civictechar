@@ -13,6 +13,8 @@ export const es = {
     problemasTitle: "Problemas sin resolver",
     problemasDescription:
       "Lo que tu ciudad necesita y nadie construyó todavía. Votá, proponé y encará un problema.",
+    problemasSoonDescription:
+      "Próximamente: los problemas de tu ciudad que todavía no tienen herramienta, para que alguien los encare. Anotate y te avisamos cuando abra.",
     legalesTitle: "Términos, privacidad y cookies",
     legalesDescription:
       "Cómo funciona civictech.ar, qué datos juntamos y qué cookies usamos.",
