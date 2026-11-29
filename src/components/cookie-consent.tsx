@@ -6,7 +6,7 @@ import Script from "next/script";
 import { useState } from "react";
 import { reopenConsent, saveChoice, useConsent } from "@/lib/consent";
 
-// Contenedor de Google Tag Manager (es público). GA4 se configura adentro del contenedor.
+// Etiqueta de Google que da Analytics (contenedor GTM, es público): ya trae configurada la propiedad de GA4.
 const GTM_ID = "GTM-MRW9PFPP";
 
 export function Switch({
@@ -47,8 +47,9 @@ export function CookieConsent() {
     <>
       {choice === "todas" && (
         <>
+          {/* Tal cual el snippet de Analytics: estos contenedores arrancan con gtag('js'). */}
           <Script id="gtm" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`}
           </Script>
           <Script
             src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
