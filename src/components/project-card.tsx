@@ -46,11 +46,6 @@ export function ProjectCard({
     : { ink: "#374151", tint: "#f3f4f6", dot: "#9ca3af" };
   return (
     <article className="card-hover relative flex flex-col gap-3 rounded-3xl border border-line bg-surface p-7">
-      <span
-        aria-hidden="true"
-        className="card-bar"
-        style={{ background: t.dot }}
-      />
       <div className="flex items-center justify-between gap-2.5">
         <span
           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.25 text-xs font-semibold whitespace-nowrap"

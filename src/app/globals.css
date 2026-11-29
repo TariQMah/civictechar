@@ -140,28 +140,9 @@
     box-shadow: 0 22px 40px -26px rgba(17, 24, 39, 0.5);
   }
 
-  /* Línea del color del tipo que se dibuja arriba de la ficha al pasar el mouse */
-  .card-bar {
-    position: absolute;
-    top: -1px;
-    left: 28px;
-    right: 28px;
-    height: 3px;
-    border-radius: 0 0 3px 3px;
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  .card-hover:hover .card-bar {
-    transform: scaleX(1);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .card-hover:hover {
       translate: 0 -4px;
-    }
-    .card-bar {
-      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .card-dot {
       transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
