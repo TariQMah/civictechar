@@ -1,42 +1,72 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { PROVINCE_SHAPES } from "./geo";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
+const BG = "#0a0e1a";
+const INK = "#ffffff";
+const MUTED = "#9ca3af";
+const ACCENT = "#3b6cf0";
+const ACCENT_SOFT = "#8fb0ff";
+const EMPTY = "#1e2433";
+
+/** Mapa sobre fondo oscuro: sin proyectos casi no se ve, y cuantos más, más claro. */
 const RAMP = (c: number) =>
-  c === 0 ? "#e4e7ec" : c <= 2 ? "#bcd0fb" : c <= 5 ? "#7ea2f5" : "#3e6ee8";
-const ACCENT = "#1d4ed8";
+  c === 0 ? EMPTY : c <= 2 ? "#2a4290" : c <= 5 ? "#4a7af0" : "#a5c0ff";
 
 /**
- * Imagen para compartir (1200×630): texto a la izquierda y el mapa a la derecha.
+ * Las fuentes del sitio son woff2 y ImageResponse no las lee: estas son las mismas
+ * (Space Grotesk 700 e Inter 400) en woff estático, sacadas de Fontsource.
+ */
+async function fonts() {
+  const [grotesk, inter] = await Promise.all([
+    readFile(join(process.cwd(), "assets/fonts/space-grotesk-latin-700-normal.woff")),
+    readFile(join(process.cwd(), "assets/fonts/inter-latin-400-normal.woff")),
+  ]);
+  return [
+    { name: "Grotesk", data: grotesk, weight: 700 as const, style: "normal" as const },
+    { name: "Inter", data: inter, weight: 400 as const, style: "normal" as const },
+  ];
+}
+
+/**
+ * Imagen para compartir (1200×630), oscura: texto a la izquierda y el mapa a la derecha.
  * Sin `highlight`, el mapa se pinta por cantidad de proyectos, como en la home.
  * `highlight: "all"` pinta todo el país (proyectos de alcance nacional).
+ * `accent` es el final del título, en otra línea y en celeste.
  * `kicker` es una línea chica arriba del título (por ejemplo, tipo y lugar de un proyecto).
- * Usa la tipografía por defecto de next/og: las fuentes del sitio son woff2 y ImageResponse no las lee.
+ * `stats` son cifras grandes abajo del subtítulo.
  */
-export function ogImage({
+export async function ogImage({
   title,
+  accent,
   subtitle,
   counts,
   highlight,
   kicker,
+  stats,
 }: {
   title: string;
+  accent?: string;
   subtitle: string;
   counts: Record<string, number>;
   highlight?: string;
   kicker?: string;
+  stats?: { value: number; label: string }[];
 }) {
   const fill = (id: string) =>
     highlight === "all"
-      ? "#7ea2f5"
+      ? "#4a7af0"
       : highlight
         ? id === highlight
-          ? ACCENT
-          : "#e4e7ec"
+          ? ACCENT_SOFT
+          : EMPTY
         : RAMP(counts[id] || 0);
-  // Los nombres largos pasan a dos líneas más chicas en vez de tres que empujan el subtítulo afuera.
-  const titleSize = title.length > 40 ? 56 : title.length > 24 ? 64 : 76;
+  // Los nombres largos pasan a líneas más chicas en vez de empujar el subtítulo afuera.
+  const len = title.length + (accent?.length ?? 0);
+  const titleSize = len > 48 ? 52 : len > 28 ? 64 : 76;
   const shapes = PROVINCE_SHAPES.filter((p) => p.id !== "caba");
   return new ImageResponse(
     <div
@@ -44,8 +74,11 @@ export function ogImage({
         display: "flex",
         width: "100%",
         height: "100%",
-        background: "#ffffff",
-        color: "#111827",
+        background: BG,
+        backgroundImage:
+          "radial-gradient(circle at 78% 42%, rgba(46,78,170,0.38), rgba(10,14,26,0) 55%)",
+        color: INK,
+        fontFamily: "Inter",
       }}
     >
       <div
@@ -53,29 +86,30 @@ export function ogImage({
           display: "flex",
           flexDirection: "column",
           flex: 1,
-          padding: "64px 0 64px 72px",
+          padding: "60px 0 60px 72px",
         }}
       >
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            fontSize: 34,
+            fontFamily: "Grotesk",
+            fontSize: 32,
             fontWeight: 700,
-            letterSpacing: "-0.03em",
+            letterSpacing: "-0.02em",
           }}
         >
           <svg
-            width="52"
-            height="52"
+            width="46"
+            height="46"
             viewBox="0 0 30 30"
             style={{ marginRight: 16 }}
           >
-            <rect width="30" height="30" rx="9" fill="#111827" />
+            <rect width="30" height="30" rx="8" fill="#ffffff" />
             <path
               d="M11 10l-5 5 5 5M19 10l5 5-5 5"
               fill="none"
-              stroke="#ffffff"
+              stroke={BG}
               strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -85,11 +119,11 @@ export function ogImage({
           civictech
           <div
             style={{
-              width: 9,
-              height: 9,
-              borderRadius: 9,
+              width: 7,
+              height: 7,
+              borderRadius: 7,
               background: ACCENT,
-              margin: "6px 2px 0",
+              margin: "12px 1px 0",
             }}
           />
           ar
@@ -99,6 +133,7 @@ export function ogImage({
             display: "flex",
             flexDirection: "column",
             marginTop: "auto",
+            marginBottom: "auto",
           }}
         >
           {kicker && (
@@ -106,16 +141,16 @@ export function ogImage({
               style={{
                 display: "flex",
                 alignItems: "center",
-                fontSize: 26,
-                color: "#4b5563",
-                marginBottom: 22,
+                fontSize: 24,
+                color: MUTED,
+                marginBottom: 20,
               }}
             >
               <div
                 style={{
-                  width: 12,
-                  height: 12,
-                  borderRadius: 12,
+                  width: 10,
+                  height: 10,
+                  borderRadius: 10,
                   background: ACCENT,
                   marginRight: 14,
                 }}
@@ -125,35 +160,73 @@ export function ogImage({
           )}
           <div
             style={{
+              display: "flex",
+              flexDirection: "column",
+              fontFamily: "Grotesk",
               fontSize: titleSize,
               fontWeight: 700,
-              lineHeight: 1.02,
-              letterSpacing: "-0.04em",
-              maxWidth: 700,
+              lineHeight: 1.04,
+              letterSpacing: "-0.035em",
+              maxWidth: 640,
             }}
           >
-            {title}
+            <div style={{ display: "flex" }}>{title}</div>
+            {accent && (
+              <div style={{ display: "flex", color: ACCENT_SOFT }}>
+                {accent}
+              </div>
+            )}
           </div>
           <div
             style={{
-              fontSize: 30,
-              lineHeight: 1.4,
-              color: "#4b5563",
-              marginTop: 28,
-              maxWidth: 720,
+              display: "flex",
+              fontSize: 25,
+              lineHeight: 1.45,
+              color: MUTED,
+              marginTop: 26,
+              maxWidth: 600,
             }}
           >
             {subtitle}
           </div>
         </div>
+        {stats && stats.length > 0 && (
+          <div style={{ display: "flex" }}>
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  marginRight: 64,
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "Grotesk",
+                    fontSize: 60,
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    letterSpacing: "-0.04em",
+                  }}
+                >
+                  {String(s.value)}
+                </div>
+                <div style={{ fontSize: 19, color: MUTED, marginTop: 10 }}>
+                  {s.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          width: 360,
-          background: "#f5f6f8",
+          width: 380,
+          paddingRight: 56,
         }}
       >
         <svg width="250" height="574" viewBox="0 -10 440 1010">
@@ -162,8 +235,8 @@ export function ogImage({
               key={p.id}
               d={p.d}
               fill={fill(p.id)}
-              stroke="#ffffff"
-              strokeWidth={1.4}
+              stroke={BG}
+              strokeWidth={2}
               strokeLinejoin="round"
             />
           ))}
@@ -173,13 +246,13 @@ export function ogImage({
             cy={334}
             r={highlight === "caba" ? 18 : 8}
             fill={fill("caba")}
-            stroke="#ffffff"
+            stroke={BG}
             strokeWidth={highlight === "caba" ? 4 : 2}
           />
         </svg>
       </div>
     </div>,
-    OG_SIZE,
+    { ...OG_SIZE, fonts: await fonts() },
   );
 }
 

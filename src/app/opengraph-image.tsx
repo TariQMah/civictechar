@@ -10,8 +10,14 @@ export default async function Image() {
   const projects = await getProjects();
   const counts = countByProvince(projects);
   return ogImage({
-    title: "Lo que la gente construye para su ciudad",
-    subtitle: `${projects.length} proyectos de tecnología cívica, en ${Object.keys(counts).length} provincias y en todo el país`,
+    title: "El mapa de la tecnología cívica",
+    accent: "argentina",
+    subtitle:
+      "Lo que vecinos, ONG, universidades y gobiernos construyen para su ciudad.",
     counts,
+    stats: [
+      { value: projects.length, label: "proyectos" },
+      { value: Object.keys(counts).length, label: "provincias" },
+    ],
   });
 }

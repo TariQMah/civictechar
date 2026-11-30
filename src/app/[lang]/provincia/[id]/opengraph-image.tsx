@@ -28,7 +28,9 @@ export default async function Image({
   const name = prov.name;
   const n = countByProvince(projects)[id] || 0;
   return ogImage({
-    title: t.meta.provTitle(name),
+    // Como en el hero de la provincia: el nombre en otra línea y en color.
+    title: `${t.hero.provTitleA} ${t.hero.provTitleB}`,
+    accent: name,
     subtitle: t.og.provSubtitle(n),
     counts: {},
     highlight: id,
