@@ -18,14 +18,14 @@ export default function AppleIcon() {
     >
       <svg width="132" height="132" viewBox="4 4 22 22">
         <path
-          d="M9 21c2-6 4-10 6-12 2 2 4 6 6 12"
+          d="M11 10l-5 5 5 5M19 10l5 5-5 5"
           fill="none"
           stroke="#ffffff"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="15" cy="9" r="2.6" fill="#1d4ed8" />
+        <circle cx="15" cy="15" r="2.8" fill="#1d4ed8" />
       </svg>
     </div>,
     size,

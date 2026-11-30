@@ -20,7 +20,7 @@ export function LogoMark({
         fill={inverted ? "var(--color-surface)" : "var(--color-ink)"}
       />
       <path
-        d="M9 21c2-6 4-10 6-12 2 2 4 6 6 12"
+        d="M11 10l-5 5 5 5M19 10l5 5-5 5"
         fill="none"
         stroke={inverted ? "var(--color-ink)" : "var(--color-surface)"}
         strokeWidth="2.4"
@@ -31,12 +31,12 @@ export function LogoMark({
         <circle
           className="logo-ping"
           cx="15"
-          cy="9"
-          r="2.6"
+          cy="15"
+          r="2.8"
           fill="var(--color-dot)"
         />
       )}
-      <circle cx="15" cy="9" r="2.6" fill="var(--color-dot)" />
+      <circle cx="15" cy="15" r="2.8" fill="var(--color-dot)" />
     </svg>
   );
 }
