@@ -35,6 +35,7 @@ export const en: Dict = {
     sumarShort: "Add",
     sumarCtaArrow: "Add a project →",
     visit: "Visit",
+    by: "By",
     visitNamed: (name: string) => `Visit ${name}`,
     backToMap: "Back to the map",
     allArgentina: "All of Argentina",

@@ -27,6 +27,72 @@ const selectCls =
 const labelCls =
   "flex min-w-0 flex-col gap-2 text-[13px] font-medium text-muted";
 
+const SEL_ICONS = {
+  pin: (
+    <>
+      <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+      <circle cx="7.5" cy="7.5" r="1.2" />
+    </>
+  ),
+  people: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+    </>
+  ),
+};
+
+/** Select de filtro: ícono a la izquierda, flecha propia y marca cuando filtra algo. */
+function FilterSelect({
+  icon,
+  active,
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement> & {
+  icon: keyof typeof SEL_ICONS;
+  active: boolean;
+}) {
+  return (
+    <span className="sel-wrap" data-on={active}>
+      <select {...props} className="sel" />
+      <svg
+        className="sel-ic"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {SEL_ICONS[icon]}
+      </svg>
+      <svg
+        className="sel-chev"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </span>
+  );
+}
+
 const PER_PAGE = 12;
 
 /** Pone (o saca) ?pagina= en la URL sin recargar. `push` suma una entrada al historial. */
@@ -350,10 +416,11 @@ export function Explorer({
           </label>
           <label className={labelCls}>
             {e.province}
-            <select
+            <FilterSelect
+              icon="pin"
+              active={sel !== ALL}
               value={sel}
               onChange={(e) => pickProvince(e.target.value)}
-              className={selectCls}
             >
               <option value={ALL}>{t.common.allArgentina}</option>
               {[...PROVINCE_SHAPES]
@@ -364,14 +431,15 @@ export function Explorer({
                     {count(p.id) ? ` (${count(p.id)})` : ""}
                   </option>
                 ))}
-            </select>
+            </FilterSelect>
           </label>
           <label className={labelCls}>
             {e.tema}
-            <select
+            <FilterSelect
+              icon="tag"
+              active={tema !== "todos"}
               value={tema}
               onChange={(e) => setTema(e.target.value)}
-              className={selectCls}
             >
               <option value="todos">{e.allTemas}</option>
               {temas.map((tm) => (
@@ -380,14 +448,15 @@ export function Explorer({
                   {located.filter((p) => p.tema === tm).length})
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </label>
           <label className={labelCls}>
             {e.who}
-            <select
+            <FilterSelect
+              icon="people"
+              active={tsel !== "Todos"}
               value={tsel}
               onChange={(e) => setTipo(e.target.value)}
-              className={selectCls}
             >
               {tipos.map((tp) => (
                 <option key={tp} value={tp}>
@@ -401,7 +470,7 @@ export function Explorer({
                   )
                 </option>
               ))}
-            </select>
+            </FilterSelect>
           </label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-4">

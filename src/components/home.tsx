@@ -104,18 +104,10 @@ export async function Home({
           >
             <div className="flex flex-wrap items-center justify-between gap-x-16 gap-y-10 rounded-4xl bg-soft px-[clamp(24px,4vw,56px)] py-12">
               <div className="min-w-0 flex-[1_1_420px]">
-                <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink">
-                    <span className="size-2 rounded-full bg-accent" />
-                    {t.home.featuredLabel} ·{" "}
-                    {longMonthL(lang, featured.featured_month!)}
-                  </span>
-                  <Link
-                    href={href("/proyecto-del-mes")}
-                    className="text-[13px] font-semibold text-muted"
-                  >
-                    {t.home.featuredArchive} →
-                  </Link>
+                <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-ink">
+                  <span className="size-2 rounded-full bg-accent" />
+                  {t.home.featuredLabel} ·{" "}
+                  {longMonthL(lang, featured.featured_month!)}
                 </p>
                 <h2 className="font-display text-[40px] leading-[1.05] font-bold tracking-[-0.03em]">
                   {featured.name}
@@ -123,17 +115,23 @@ export async function Home({
                 <p className="mt-3.5 max-w-[52ch] text-[17px] leading-[1.65] text-muted">
                   {featured.description}
                 </p>
-                {featured.url && (
-                  <div className="mt-6 flex flex-wrap gap-3">
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {featured.url && (
                     <a
                       href={featured.url}
-                      className="arrow-link rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-on-ink no-underline hover:text-on-ink"
+                      className="arrow-link inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-3.25 text-[15px] font-semibold text-on-ink no-underline hover:text-on-ink"
                     >
                       {t.common.visitNamed(featured.name)}{" "}
                       <span className="arrow">↗</span>
                     </a>
-                  </div>
-                )}
+                  )}
+                  <Link
+                    href={href("/proyecto-del-mes")}
+                    className="arrow-link inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-ink px-4.5 py-2.75 text-[15px] font-semibold text-ink no-underline hover:bg-surface hover:text-ink"
+                  >
+                    {t.home.featuredArchive} <span className="arrow">→</span>
+                  </Link>
+                </div>
               </div>
               <NewsletterForm />
             </div>

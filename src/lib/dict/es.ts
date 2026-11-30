@@ -36,6 +36,7 @@ export const es = {
     sumarShort: "Sumar",
     sumarCtaArrow: "Sumá un proyecto →",
     visit: "Visitar",
+    by: "Por",
     visitNamed: (name: string) => `Visitar ${name}`,
     backToMap: "Volver al mapa",
     allArgentina: "Toda la Argentina",
