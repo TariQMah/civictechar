@@ -11,7 +11,7 @@ export default async function Image() {
   const counts = countByProvince(projects);
   return ogImage({
     title: "Lo que la gente construye para su ciudad",
-    subtitle: `${projects.length} proyectos de tecnología cívica en ${Object.keys(counts).length} provincias`,
+    subtitle: `${projects.length} proyectos de tecnología cívica, en ${Object.keys(counts).length} provincias y en todo el país`,
     counts,
   });
 }
