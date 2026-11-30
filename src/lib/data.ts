@@ -105,7 +105,7 @@ const DEMO_POSTS: Post[] = [
   [
     "Vecina de Rosario",
     "@vecina_rsf",
-    "Cargué el bache de mi cuadra en 30 segundos y al otro día ya tenía 12 votos.",
+    "Subí el problema de la plaza de mi barrio y al otro día ya tenía 12 votos.",
   ],
   [
     "Dev en Neuquén",

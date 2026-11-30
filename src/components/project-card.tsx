@@ -148,7 +148,7 @@ export function ProjectCard({
   );
 }
 
-/** Iniciales del proyecto: "Hay Bache" → HB, "Maitén" → M. */
+/** Iniciales del proyecto: "Cota Cero" → CC, "Maitén" → M. */
 function initials(name: string) {
   const words = name
     .replace(/[^\p{L}\p{N}\s]/gu, "")

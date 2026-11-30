@@ -42,13 +42,13 @@ const DEMO_QUEUE: QueueItem[] = [
   {
     entity: "project",
     id: "d2",
-    title: "Hay Bache Paraná",
-    url: "haybache-parana.vercel.app",
+    title: "Colectivos Paraná",
+    url: "colectivos-parana.vercel.app",
     description:
-      "Versión de Hay Bache para Paraná: reportás un bache en 30 segundos, con mapa y ranking.",
+      "Dónde viene tu colectivo y cuánto falta, con los recorridos de todas las líneas en un mapa.",
     province_id: "entre-rios",
     city: "Paraná",
-    tema: "Calles",
+    tema: "Transporte",
     tipo: "Vecinos",
     status: "Activo",
     repo_url: "",
