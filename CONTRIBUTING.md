@@ -38,4 +38,4 @@ Si encontrás una vulnerabilidad, **no abras un issue público**. Mirá [SECURIT
 
 ## Licencia
 
-Al mandar un PR aceptás que tu código se publique bajo la [AGPL-3.0](LICENSE) y que los datos que aportes queden bajo [CC BY 4.0](LICENSE-DATA.md).
+Al mandar un PR aceptás que tu código se publique bajo la [AGPL-3.0](LICENSE) y que los datos que aportes queden bajo [CC BY-NC-SA 4.0](LICENSE-DATA.md).

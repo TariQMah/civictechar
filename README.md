@@ -98,6 +98,6 @@ Mirá [CONTRIBUTING.md](CONTRIBUTING.md). Para sumar un proyecto no hace falta c
 ## Licencia
 
 - **Código**: [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Podés usarlo, modificarlo y publicar tu propia versión, pero si la ponés en un sitio tenés que publicar el código con tus cambios, bajo la misma licencia.
-- **Datos** de los proyectos y problemas: [CC BY 4.0](LICENSE-DATA.md). Citá "civictech.ar" como fuente.
+- **Datos** de los proyectos y problemas: [CC BY-NC-SA 4.0](LICENSE-DATA.md), la misma que declaran `/legales` y la API. Citá "civictech.ar" como fuente, sin uso comercial y con la misma licencia.
 - **Tipografías**: Inter y Space Grotesk, bajo [SIL Open Font License 1.1](https://openfontlicense.org).
 - **Marca**: el nombre "civictech.ar", el logo y el dominio no entran en estas licencias. Si publicás un fork, usá otro nombre y otro logo.
