@@ -90,3 +90,14 @@ La migración `0003_posts.sql` crea la tabla de posts de la barra "Lo que se dic
 
 - [ ] Abrir Problemas sin resolver: poner `PROBLEMAS_ABIERTO` en `true` en `src/lib/flags.ts` y volver a sumar la página a `public/llms.txt`. Los 6 problemas iniciales ya están en la base (migración `0005_problemas_iniciales.sql`).
 - [ ] Antes del 1/11/2027: renovar la fecha `Expires` de `public/.well-known/security.txt` (vence cada año).
+
+## Contribuir
+
+Mirá [CONTRIBUTING.md](CONTRIBUTING.md). Para sumar un proyecto no hace falta código: usá [civictech.ar/sumar](https://civictech.ar/sumar). Las vulnerabilidades se avisan en privado ([SECURITY.md](SECURITY.md)).
+
+## Licencia
+
+- **Código**: [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Podés usarlo, modificarlo y publicar tu propia versión, pero si la ponés en un sitio tenés que publicar el código con tus cambios, bajo la misma licencia.
+- **Datos** de los proyectos y problemas: [CC BY 4.0](LICENSE-DATA.md). Citá "civictech.ar" como fuente.
+- **Tipografías**: Inter y Space Grotesk, bajo [SIL Open Font License 1.1](https://openfontlicense.org).
+- **Marca**: el nombre "civictech.ar", el logo y el dominio no entran en estas licencias. Si publicás un fork, usá otro nombre y otro logo.
