@@ -460,6 +460,7 @@ export const es = {
     fLink: "el link",
     fEmail: "un email válido",
     descLong: "La descripción tiene que tener hasta 160 caracteres.",
+    badLink: "El link tiene que empezar con http:// o https://.",
     pickWho: "Elegí quién lo hace.",
     badHelp: "Opción de ayuda inválida.",
     saveProject: "No pudimos guardar el proyecto. Probá de nuevo en un rato.",

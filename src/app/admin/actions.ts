@@ -78,7 +78,7 @@ export async function decide(
           await tx`
             update projects set
               name = ${e.name.trim()},
-              url = ${nn(e.url)},
+              url = normalize_url(${e.url}),
               description = ${e.description.trim()},
               province_id = ${e.province_id},
               is_national = ${national},
@@ -87,7 +87,7 @@ export async function decide(
               tipo = ${e.tipo}::project_type,
               status = ${e.checked ? e.status : "Sin revisar"}::project_status,
               reviewed_on = ${e.checked ? new Date().toISOString().slice(0, 10) : null}::date,
-              repo_url = ${nn(e.repo_url)},
+              repo_url = normalize_url(${e.repo_url}),
               open_data = ${e.open_data}
             where id = ${id}::uuid`;
         } else {

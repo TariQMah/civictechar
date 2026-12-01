@@ -32,6 +32,10 @@ async function humanCheck(token: string): Promise<boolean> {
   return json.success;
 }
 
+/** Un link con otro protocolo que no sea http(s) (javascript:, data:…). Sin protocolo está bien: la base le pone https://. */
+const badLink = (v: string) =>
+  /^[a-z][a-z0-9+-]*:/i.test(v.trim()) && !/^https?:\/\//i.test(v.trim());
+
 const fail = (error: string): Result => ({ ok: false, error });
 const ok = (): Result => (DEMO ? { ok: true, demo: true } : { ok: true });
 /** Los mensajes de error salen en el idioma de la página. */
@@ -94,6 +98,7 @@ export async function submitProject(
   if (!EMAIL_RE.test(input.email.trim())) miss.push(er.fEmail);
   if (miss.length) return fail(er.missing(miss));
   if (input.description.length > 160) return fail(er.descLong);
+  if (badLink(input.url) || badLink(input.repo_url)) return fail(er.badLink);
   if (!(input.tipo in TIPOS)) return fail(er.pickWho);
   if (
     input.help_wanted.some(

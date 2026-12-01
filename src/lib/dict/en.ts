@@ -460,6 +460,7 @@ export const en: Dict = {
     fLink: "the link",
     fEmail: "a valid email",
     descLong: "The description can be up to 160 characters.",
+    badLink: "The link has to start with http:// or https://.",
     pickWho: "Pick who makes it.",
     badHelp: "Invalid help option.",
     saveProject: "We couldn't save the project. Please try again in a while.",
