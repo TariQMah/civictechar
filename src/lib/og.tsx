@@ -19,17 +19,17 @@ const RAMP = (c: number) =>
 /**
  * Las fuentes del sitio son woff2 y ImageResponse no las lee: estas son las mismas
  * (Space Grotesk 700 e Inter 400) en woff estático, sacadas de Fontsource.
+ * Se leen al cargar el módulo: con Cache Components, leer archivos dentro de la
+ * imagen cuenta como IO sin caché y las que se generan en el momento dan 500.
  */
-async function fonts() {
-  const [grotesk, inter] = await Promise.all([
-    readFile(join(process.cwd(), "assets/fonts/space-grotesk-latin-700-normal.woff")),
-    readFile(join(process.cwd(), "assets/fonts/inter-latin-400-normal.woff")),
-  ]);
-  return [
-    { name: "Grotesk", data: grotesk, weight: 700 as const, style: "normal" as const },
-    { name: "Inter", data: inter, weight: 400 as const, style: "normal" as const },
-  ];
-}
+const [grotesk, inter] = await Promise.all([
+  readFile(join(process.cwd(), "assets/fonts/space-grotesk-latin-700-normal.woff")),
+  readFile(join(process.cwd(), "assets/fonts/inter-latin-400-normal.woff")),
+]);
+const FONTS = [
+  { name: "Grotesk", data: grotesk, weight: 700 as const, style: "normal" as const },
+  { name: "Inter", data: inter, weight: 400 as const, style: "normal" as const },
+];
 
 /**
  * Imagen para compartir (1200×630), oscura: texto a la izquierda y el mapa a la derecha.
@@ -252,7 +252,7 @@ export async function ogImage({
         </svg>
       </div>
     </div>,
-    { ...OG_SIZE, fonts: await fonts() },
+    { ...OG_SIZE, fonts: FONTS },
   );
 }
 
